@@ -3,12 +3,12 @@
   "short_name": "Hሃ HaniTech",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#2D323A",
-  "theme_color": "#2D323A",
+  "background_color": "#E6EBF2",
+  "theme_color": "#E6EBF2",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/2966/2966327.png",
+      "src": "assets/logo.png",
       "sizes": "512x512",
       "type": "image/png"
     }
