@@ -678,9 +678,8 @@ body.dark-mode .mobile-nav-item { color: #e2e8f0; }
     .mobile-collapse-content { display: block !important; } .mobile-expand-btn { display: none !important; }
 }
 
-
 /* ==========================================================================
-   Logo-Color Light Theme & Mobile Slide-Out Sidebar (No Dark Theme)
+   Logo-Color Light Theme & Mobile Slide-Out Sidebar
    ========================================================================== */
 :root {
     --primary: #FFD600;
@@ -700,22 +699,78 @@ body.dark-mode .mobile-nav-item { color: #e2e8f0; }
     --input-bg: #FFFFFF;
 }
 
-body,
+body {
+    background: var(--bg);
+    color: var(--text-main);
+}
+
+/* Active Dark Mode Overrides */
 body.dark-mode {
     --primary: #FFD600;
     --primary-bright: #FFE033;
     --primary-hover: #E6BE00;
-    --charcoal: #475569;
-    --charcoal-dark: #334155;
-    --bg: #E6EBF2;
-    --card-bg: #F8FAFC;
-    --text-main: #1E293B;
-    --text-muted: #5A677A;
-    --border: #CBD5E1;
-    --panel-bg: #E6EBF2;
-    --input-bg: #FFFFFF;
+    --charcoal: #1e293b;
+    --charcoal-dark: #0f172a;
+    --bg: #0f172a;
+    --card-bg: #1e293b;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #334155;
+    --panel-bg: #0b1120;
+    --input-bg: #0f172a;
+    --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 8px 22px rgba(0, 0, 0, 0.5);
     background: var(--bg);
     color: var(--text-main);
+}
+
+body.dark-mode header {
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    color: #f8fafc;
+    border-bottom: 3px solid #FFD600;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+body.dark-mode header .h-title { color: #f8fafc; }
+body.dark-mode header .h-brand { color: #FFD600; }
+body.dark-mode .hdr-menu-btn,
+body.dark-mode .hdr-bell-btn { color: #f8fafc; }
+body.dark-mode .btn-logout-hdr {
+    background: rgba(255, 255, 255, 0.08);
+    color: #f8fafc;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+body.dark-mode .btn-logout-hdr:hover {
+    background: #FFD600;
+    color: #0f172a;
+}
+body.dark-mode .mobile-side-drawer {
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    color: #f1f5f9;
+}
+body.dark-mode .mobile-drawer-header {
+    background: #0f172a;
+}
+body.dark-mode .drawer-title { color: #f8fafc; }
+body.dark-mode .mobile-drawer-close {
+    background: #1e293b;
+    color: #f8fafc;
+    border-color: #334155;
+}
+body.dark-mode .mobile-bottom-nav {
+    background: #1e293b;
+    border-top-color: #334155;
+}
+body.dark-mode .modern-report {
+    background: #1e293b;
+    color: #f1f5f9;
+}
+body.dark-mode .rep-header h2,
+body.dark-mode .rep-card .val,
+body.dark-mode .rep-section h3 { color: #f8fafc; }
+body.dark-mode .rep-card,
+body.dark-mode .rep-payment-box {
+    background: #0f172a;
+    border-color: #334155;
 }
 
 #splashScreen {
@@ -838,6 +893,9 @@ body.dark-mode .menu-header.active {
     color: #1E293B;
     border-left: 4px solid #FFD600;
 }
+body.dark-mode .menu-header.active {
+    color: #FFD100;
+}
 
 .dash-shop-icon {
     background: linear-gradient(135deg, #FEF9C3 0%, #FDE047 100%);
@@ -874,6 +932,9 @@ body.dark-mode .menu-header.active {
 body.dark-mode .dash-see-all-btn {
     color: #334155;
 }
+body.dark-mode .dash-see-all-btn {
+    color: #FFD100;
+}
 
 .recent-tx-icon.sale {
     background: #FEF9C3;
@@ -898,6 +959,9 @@ body.dark-mode .dash-see-all-btn {
 .mobile-nav-item,
 body.dark-mode .mobile-nav-item {
     color: #334155;
+}
+body.dark-mode .mobile-nav-item {
+    color: #e2e8f0;
 }
 
 .mobile-nav-item.active {
