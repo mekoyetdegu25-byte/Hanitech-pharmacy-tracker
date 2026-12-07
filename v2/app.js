@@ -20,7 +20,7 @@ let currentUserPharmacyId = null, currentUserRole = 'employee', currentUserBranc
 let dailyChartInstance = null, expensePieChartInstance = null;
 let currentCategoryFilter = 'all';
 
-let medPage = 1, catPage = 1, expPage = 1, lowPage = 1, invPage = 1, salesHistPage = 1, dailyPage = 1, monthlyPage = 1, posPage = 1;
+let medPage = 1, catPage = 1, expPage = 1, lowPage = 1, invPage = 1, salesHistPage = 1, dailyPage = 1, monthlyPage = 1;
 let purchaseHistPage = 1, reorderPage = 1;
 
 let unsubMedicines = null, unsubSales = null, unsubExpenses = null, unsubFixed = null, unsubCredit = null, unsubQuickSales = null;
@@ -77,7 +77,12 @@ function updateGreetingByTime() {
     }
 }
 
-
+const originalToFixed = Number.prototype.toFixed;
+Number.prototype.toFixed = function(digits) {
+    let num = Number(this);
+    if (isNaN(num)) return originalToFixed.call(this, digits);
+    return num.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+};
 
 setTimeout(() => {
     const splash = document.getElementById('splashScreen');
@@ -949,9 +954,7 @@ window.saveEmployee = async function() {
             });
             alert('✅ መረጃው ተሻሽሏል!');
         } else {
-            const secondaryApp = initializeApp(firebaseConfig, "SecondaryEmpCreator_" + Date.now());
-            const secondaryAuth = getAuth(secondaryApp);
-            const userCredential = await createUserWithEmailAndPassword(secondaryAuth, email, password);
+            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
             await setDoc(doc(db, 'users', userCredential.user.uid), {
                 email: email,
                 role: role,
@@ -961,7 +964,6 @@ window.saveEmployee = async function() {
                 isTempPassword: false,
                 createdAt: serverTimestamp()
             });
-            await signOut(secondaryAuth);
             alert(`✅ ሰራተኛው ተፈጥሯል! (${email})`);
         }
         resetEmployeeForm();
@@ -1675,19 +1677,16 @@ window.quickEditMed = async function(id) {
 function calculateStockReport() {
     let totalPurQty = 0, totalPurVal = 0, totalSoldQty = 0, totalRemQty = 0, totalInvVal = 0;
     allMedicines.forEach(m => {
+        totalPurQty += (m.quantity || 0);
+        totalPurVal += (m.quantity || 0) * (m.cost || 0);
         totalRemQty += (m.quantity || 0);
         totalInvVal += (m.quantity || 0) * (m.cost || 0);
     });
     allSales.forEach(s => {
         if (s.items && Array.isArray(s.items)) {
-            s.items.forEach(item => {
-                totalSoldQty += (item.qty || 0);
-                totalPurVal += (item.qty || 0) * (item.cost || 0);
-            });
+            s.items.forEach(item => { totalSoldQty += (item.qty || 0); });
         }
     });
-    totalPurQty = totalRemQty + totalSoldQty;
-    totalPurVal += totalInvVal;
     const elPurQty = document.getElementById('totalPurchasedQty'); if(elPurQty) elPurQty.innerText = formatNum(totalPurQty);
     const elPurVal = document.getElementById('totalPurchasedValue'); if(elPurVal) elPurVal.innerText = formatMoney(totalPurVal);
     const elSoldQty = document.getElementById('totalSoldQty'); if(elSoldQty) elSoldQty.innerText = formatNum(totalSoldQty);
@@ -2061,8 +2060,8 @@ function renderSellProducts() {
 
     const rpp = 12;
     const totalPages = Math.ceil(filtered.length / rpp) || 1;
-    if (posPage > totalPages) posPage = totalPages;
-    const start = ((posPage || 1) - 1) * rpp;
+    if (window.posPage > totalPages) window.posPage = totalPages;
+    const start = ((window.posPage || 1) - 1) * rpp;
     const paged = filtered.slice(start, start + rpp);
 
     grid.innerHTML = '';
@@ -2072,13 +2071,13 @@ function renderSellProducts() {
         grid.innerHTML += `<div class="product-card" onclick="addToCart('${m.id}')"><div><div class="p-name">${m.name}</div><div class="p-meta">Batch: ${m.batch || '-'} | Qty: <b>${m.quantity}</b></div></div><div class="p-price">${formatMoney(m.price)} ETB</div></div>`;
     });
 
-    document.getElementById('posPageInfo').innerText = `Page ${posPage || 1} of ${totalPages}`;
-    document.getElementById('btnPrevPos').disabled = (posPage || 1) === 1;
-    document.getElementById('btnNextPos').disabled = (posPage || 1) === totalPages;
+    document.getElementById('posPageInfo').innerText = `Page ${window.posPage || 1} of ${totalPages}`;
+    document.getElementById('btnPrevPos').disabled = (window.posPage || 1) === 1;
+    document.getElementById('btnNextPos').disabled = (window.posPage || 1) === totalPages;
 }
 
-window.changePosPage = function(dir) { posPage = (posPage || 1) + dir; renderSellProducts(); };
-window.filterSellByCat = function(c) { currentCategoryFilter = c; posPage = 1; renderSellProducts(); };
+window.changePosPage = function(dir) { window.posPage = (window.posPage || 1) + dir; renderSellProducts(); };
+window.filterSellByCat = function(c) { currentCategoryFilter = c; window.posPage = 1; renderSellProducts(); };
 
 window.addToCart = function(medId) {
     const med = allMedicines.find(m => m.id === medId);
