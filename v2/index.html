@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Hሃ HaniTech Pharmacy Tracker</title>
-<meta name="theme-color" content="#2D323A">
+<meta name="theme-color" content="#E6EBF2">
 <meta name="description" content="HaniTech Digital Pharmacy Management System">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hሃ HaniTech">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2966/2966327.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://unpkg.com/@zxing/library@0.20.0/umd/index.min.js"></script>
@@ -21,25 +21,8 @@
 <!-- Splash Screen with Hሃ Emblem -->
 <div id="splashScreen">
     <div class="logo-text">
-        <svg width="46" height="40" viewBox="0 0 110 92" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-                <linearGradient id="splashGold" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#FFE55C"/>
-                    <stop offset="50%" stop-color="#FFD100"/>
-                    <stop offset="100%" stop-color="#C98A00"/>
-                </linearGradient>
-                <linearGradient id="splashSilver" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#F8FAFC"/>
-                    <stop offset="55%" stop-color="#CBD5E1"/>
-                    <stop offset="100%" stop-color="#64748B"/>
-                </linearGradient>
-            </defs>
-            <path d="M52,10 A36,36 0 1,0 52,82 A30,30 0 1,1 52,10 Z" fill="url(#splashGold)"/>
-            <path d="M58,10 A36,36 0 1,1 58,82 A30,30 0 1,0 58,10 Z" fill="url(#splashSilver)"/>
-            <text x="16" y="57" font-family="Arial Black, sans-serif" font-weight="900" font-size="34" fill="url(#splashGold)">H</text>
-            <text x="53" y="57" font-family="Noto Sans Ethiopic, sans-serif" font-weight="900" font-size="33" fill="url(#splashSilver)">ሃ</text>
-        </svg>
-        <span>HaniTech <span style="color:#FFD100;">Digital</span></span>
+        <img src="assets/logo.png" alt="HaniTech Logo" class="brand-logo-img splash-logo-img">
+        <span>HaniTech <span class="logo-gold-accent">Digital</span></span>
     </div>
     <div class="sub-text">Pharmacy Tracker</div>
 </div>
@@ -80,25 +63,7 @@
 <!-- Login Screen with Hሃ Emblem -->
 <div id="loginScreen" class="hidden">
     <div class="login-hero-bg">
-        <svg width="92" height="74" viewBox="0 0 120 96" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-                <linearGradient id="loginGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#FFF078"/>
-                    <stop offset="48%" stop-color="#FFD100"/>
-                    <stop offset="100%" stop-color="#B87D00"/>
-                </linearGradient>
-                <linearGradient id="loginSilverGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#FFFFFF"/>
-                    <stop offset="45%" stop-color="#CBD5E1"/>
-                    <stop offset="52%" stop-color="#64748B"/>
-                    <stop offset="100%" stop-color="#94A3B8"/>
-                </linearGradient>
-            </defs>
-            <path d="M56,10 A38,38 0 1,0 56,86 A31,31 0 1,1 56,10 Z" fill="url(#loginGoldGrad)" stroke="#9A6B00" stroke-width="1"/>
-            <path d="M64,10 A38,38 0 1,1 64,86 A31,31 0 1,0 64,10 Z" fill="url(#loginSilverGrad)" stroke="#475569" stroke-width="1"/>
-            <text x="16" y="61" font-family="Arial Black, sans-serif" font-weight="900" font-size="38" fill="url(#loginGoldGrad)" stroke="#855A00" stroke-width="1.2">H</text>
-            <text x="55" y="61" font-family="Noto Sans Ethiopic, sans-serif" font-weight="900" font-size="37" fill="url(#loginSilverGrad)" stroke="#334155" stroke-width="1.1">ሃ</text>
-        </svg>
+        <img src="assets/logo.png" alt="HaniTech Logo" class="brand-logo-img login-logo-img">
         <div class="metallic-brand-title">HANITECH</div>
         <div class="login-subtitle">Pharmacy Tracker</div>
         <div class="login-gold-line"></div>
@@ -198,12 +163,7 @@
         <button class="hdr-menu-btn" onclick="toggleModernMenu()" title="Menu">☰</button>
 
         <div class="hdr-emblem-badge">
-            <svg width="34" height="28" viewBox="0 0 110 92" xmlns="http://www.w3.org/2000/svg">
-                <path d="M52,10 A36,36 0 1,0 52,82 A30,30 0 1,1 52,10 Z" fill="#FFD100"/>
-                <path d="M58,10 A36,36 0 1,1 58,82 A30,30 0 1,0 58,10 Z" fill="#E2E8F0"/>
-                <text x="14" y="58" font-family="Arial Black, sans-serif" font-weight="900" font-size="35" fill="#FFD100">H</text>
-                <text x="52" y="58" font-family="Noto Sans Ethiopic, sans-serif" font-weight="900" font-size="34" fill="#F8FAFC">ሃ</text>
-            </svg>
+            <img src="assets/logo.png" alt="Logo" class="hdr-logo-img">
         </div>
 
         <div style="display: flex; flex-direction: column; line-height: 1.25;">
@@ -233,6 +193,20 @@
     </div>
     <div class="modern-mobile-menu" id="modernMobileMenu"></div>
 </header>
+<div class="mobile-sidebar-backdrop" id="mobileSidebarBackdrop" onclick="closeMobileSidebar()"></div>
+<aside class="mobile-side-drawer" id="mobileSideDrawer" aria-label="Mobile Navigation Sidebar">
+    <div class="mobile-drawer-header">
+        <div class="mobile-drawer-brand">
+            <img src="assets/logo.png" alt="HaniTech" class="drawer-logo-img">
+            <div>
+                <div class="drawer-title">HaniTech</div>
+                <div class="drawer-sub">Pharmacy Tracker</div>
+            </div>
+        </div>
+        <button type="button" class="mobile-drawer-close" onclick="closeMobileSidebar()" aria-label="Close Sidebar">×</button>
+    </div>
+    <div class="mobile-drawer-body" id="mobileSideDrawerBody"></div>
+</aside>
 
 <div class="mobile-bottom-nav" id="mobileBottomNav">
     <button class="mobile-nav-item active" data-tab="panel7" onclick="mobileNavClick('panel7', null, this)">
@@ -1259,13 +1233,7 @@
                                             <option value="en">🇬🇧 English</option>
                                         </select>
                                     </div>
-                                    <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 0; border-top:1px solid var(--border); margin-top:16px;">
-                                        <div>
-                                            <div style="font-weight:600; font-size:14px;">Dark Mode</div>
-                                            <div style="font-size:12px; color:var(--text-muted);">Switch to dark theme</div>
-                                        </div>
-                                        <label class="toggle-switch"><input type="checkbox" id="settingDarkMode" onchange="toggleDarkMode(this.checked)"><span class="slider"></span></label>
-                                    </div>
+
                                     <button class="btn btn-primary" style="margin-top: 16px;" onclick="saveSystemPrefs()">💾 Save Preferences</button>
                                 </div>
                             </div>
