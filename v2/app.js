@@ -3086,13 +3086,11 @@ function applyUniversalMobileCollapse() {
 
 window.addEventListener('resize', applyUniversalMobileCollapse);
 
-/* =========================================================
-   HANITECH PHARMACY - 5-IN-1 BUG FIX PATCH
-   ========================================================= */
-(function applyHaniTechFixes() {
-    // 1. Settings ላይ በሞባይል የተደጋገሙ ስሞችን ማስተካከል (ቁልፉ የክፍሉን ትክክለኛ ስም እንዲይዝ)
+/* === 5 FIXES ONLY (No other features touched) === */
+(function () {
+    // 1. Settings ውስጥ በሞባይል የተደጋገሙ ስሞችን ማስተካከል (ቁልፉ የክፍሉን ትክክለኛ ስም እንዲይዝ)
     const origCollapse = window.applyUniversalMobileCollapse;
-    window.applyUniversalMobileCollapse = function() {
+    window.applyUniversalMobileCollapse = function () {
         if (typeof origCollapse === 'function') origCollapse();
         document.querySelectorAll('.section-collapsible').forEach(sec => {
             const titleEl = sec.querySelector('.sec-title');
@@ -3106,41 +3104,40 @@ window.addEventListener('resize', applyUniversalMobileCollapse);
     };
 
     // 2. New Sales ላይ Product Category ሲነኩ በትክክል እንዲሰራ
-    document.addEventListener('click', function(e) {
+    document.addEventListener('click', function (e) {
         const catBtn = e.target.closest('#categoryFilters button');
         if (!catBtn) return;
         e.preventDefault();
         const rawText = catBtn.innerText.trim();
-        const isAll = rawText.toLowerCase() === 'all' || rawText === 'ሁሉም';
-        window.currentCategoryFilter = isAll ? 'all' : rawText;
-        window.posPage = 1;
-        if (typeof renderSellProducts === 'function') renderSellProducts();
+        const isAll = rawText.toLowerCase() === 'all' || rawText === 'ሁሉም' || rawText.toLowerCase() === 'all categories' || rawText === 'ሁሉም ምድቦች';
+        if (typeof filterSellByCat === 'function') {
+            filterSellByCat(isAll ? 'all' : rawText);
+        }
     });
 
-    // 3. Report Print / Save as PDF ሲባል በሞባይል Chrome ላይ ባዶ ገጽ እንዳያሳይ (በዋናው ገጽ ላይ ያትማል)
-    window.previewAndPrintReport = function() {
+    // 3. Report Print / Save as PDF ሲባል በሞባይል Chrome ላይ ባዶ ገጽ እንዳያሳይ
+    window.previewAndPrintReport = function () {
         if (typeof generateReport === 'function') generateReport();
         const repArea = document.getElementById('printableReportContent');
         if (!repArea) return;
         repArea.style.display = 'block';
-        setTimeout(() => {
-            window.print();
-        }, 250);
+        setTimeout(() => window.print(), 250);
     };
 
-    // 4. Purchase Order PDF ሲወርድ "Current Qty" የሚለውን ኮለን ማውጣት
+    // 4. Purchase Order PDF download ሲደረግ Current Qty እንዳይገባ
     const origDownloadPO = window.downloadPurchaseOrderPDF;
     if (typeof origDownloadPO === 'function') {
-        window.downloadPurchaseOrderPDF = function() {
+        window.downloadPurchaseOrderPDF = function () {
             origDownloadPO();
             const iframe = document.getElementById('pdfIframe');
             const dlLink = document.getElementById('pdfDownloadLink');
             if (iframe && iframe.src && iframe.src.startsWith('blob:')) {
                 fetch(iframe.src).then(r => r.text()).then(html => {
-                    // Current Qty ራስጌ እና ሴሎችን ማጽዳት
                     let cleaned = html.replace(/<th[^>]*>\s*Current Qty\s*<\/th>/gi, '');
-                    cleaned = cleaned.replace(/<tr>\s*<td>(.*?)<\/td>\s*<td>(.*?)<\/td>\s*<td>(.*?)<\/td>\s*<td>(.*?)<\/td>\s*<td>(.*?)<\/td>\s*<\/tr>/gi,
-                        '<tr><td>$1</td><td>$2</td><td>$3</td><td>$5</td></tr>');
+                    cleaned = cleaned.replace(
+                        /<tr>\s*<td>(.*?)<\/td>\s*<td>(.*?)<\/td>\s*<td>(.*?)<\/td>\s*<td>(.*?)<\/td>\s*<td>(.*?)<\/td>\s*<\/tr>/gi,
+                        '<tr><td>$1</td><td>$2</td><td>$3</td><td>$5</td></tr>'
+                    );
                     const newBlob = new Blob([cleaned], { type: 'text/html' });
                     const newUrl = URL.createObjectURL(newBlob);
                     iframe.src = newUrl;
@@ -3150,8 +3147,8 @@ window.addEventListener('resize', applyUniversalMobileCollapse);
         };
     }
 
-    // 5. ሁሉም ፊልተሮች (Select እና Date) ሲመረጡ ወዲያው Realtime እንዲሰሩ
-    document.addEventListener('change', function(e) {
+    // 5. Filter የሚደረጉ ነገሮች ሲመረጡ ወዲያው Realtime እንዲሰሩ
+    document.addEventListener('change', function (e) {
         const el = e.target;
         if (!el || !el.id) return;
         const id = el.id;
@@ -3161,15 +3158,36 @@ window.addEventListener('resize', applyUniversalMobileCollapse);
             if (typeof renderSellProducts === 'function') renderSellProducts();
         } else if (id === 'reportTypeSelect' || id === 'repBranchFilter' || id === 'repDateInput' || id === 'repMonthInput') {
             if (typeof generateReport === 'function') generateReport();
-        } else if (id === 'filterCategoryInv' || id === 'filterBranchInv' || id === 'filterStockStatus') {
+        } else if (id === 'filterTypeInv' || id === 'filterCategoryInv' || id === 'filterBranchInv') {
             window.invPage = 1;
             if (typeof loadInventory === 'function') loadInventory();
-        } else if (id === 'listFilterCategory' || id === 'listFilterDate' || id === 'listFilterMonth') {
+        } else if (id === 'filterBranchAlert') {
+            window.expPage = 1;
+            window.lowPage = 1;
+            if (typeof loadInventory === 'function') loadInventory();
+        } else if (id === 'filterTypeMed' || id === 'filterBranchMed') {
+            window.medPage = 1;
+            if (typeof renderMedList === 'function') renderMedList();
+        } else if (id === 'filterSalesHistory' || id === 'filterBranchSalesHistory' || id === 'filterStartDate' || id === 'filterEndDate') {
+            window.salesHistPage = 1;
+            if (typeof renderSalesHistory === 'function') renderSalesHistory();
+        } else if (id === 'listFilterType' || id === 'listFilterBranch' || id === 'listFilterCategory' || id === 'listFilterDate' || id === 'listFilterMonth') {
             if (typeof renderAllExpensesList === 'function') renderAllExpensesList();
-        } else if (id === 'reorderSupplierFilter' || id === 'reorderBranchFilter') {
+        } else if (id === 'reorderSupplierFilter') {
             window.reorderPage = 1;
             if (typeof renderAutoReorder === 'function') renderAutoReorder();
+        } else if (id === 'dashMonthPicker' || id === 'dashBranchFilter') {
+            if (typeof loadDashboard === 'function') loadDashboard();
+        } else if (id === 'dailyReportDate' || id === 'dailyReportBranch') {
+            window.dailyPage = 1;
+            if (typeof loadDailyReport === 'function') loadDailyReport();
+        } else if (id === 'monthlyReportMonth' || id === 'monthlyReportBranch') {
+            window.monthlyPage = 1;
+            if (typeof loadMonthlyReport === 'function') loadMonthlyReport();
+        } else if (id === 'filterBranchCredit') {
+            if (typeof renderUnpaidCredits === 'function') renderUnpaidCredits();
         }
     });
 })();
+
 
