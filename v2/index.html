@@ -171,7 +171,7 @@
             <div class="h-brand" id="hdrUserEmail">Pharmacy Tracker</div>
 
             <div id="mobileHeaderTitle" onclick="toggleModernMenu()">
-                <span id="currentMobileTabTitle">Dashboard</span>
+                <span id="currentMobileTabTitle" data-lang="dash">Dashboard</span>
                 <span>▼</span>
             </div>
         </div>
@@ -210,16 +210,16 @@
 
 <div class="mobile-bottom-nav" id="mobileBottomNav">
     <button class="mobile-nav-item active" data-tab="panel7" onclick="mobileNavClick('panel7', null, this)">
-        <span class="nav-icon">🏠</span><span class="nav-label">Dashboard</span>
+        <span class="nav-icon">🏠</span><span class="nav-label" data-lang="dash">Dashboard</span>
     </button>
     <button class="mobile-nav-item" data-tab="panel1" onclick="mobileNavClick('panel1', 'sub1_1', this)">
-        <span class="nav-icon">💊</span><span class="nav-label">Medicine</span>
+        <span class="nav-icon">💊</span><span class="nav-label" data-lang="med">Medicine</span>
     </button>
     <button class="mobile-nav-item" data-tab="panel2" onclick="mobileNavClick('panel2', 'sub2_1', this)">
-        <span class="nav-icon">📊</span><span class="nav-label">Sales</span>
+        <span class="nav-icon">📊</span><span class="nav-label" data-lang="sell">Sales</span>
     </button>
     <button class="mobile-nav-item" data-tab="panel9" onclick="mobileNavClick('panel9', null, this)">
-        <span class="nav-icon">⚙️</span><span class="nav-label">Settings</span>
+        <span class="nav-icon">⚙️</span><span class="nav-label" data-lang="settings">Settings</span>
     </button>
 </div>
 
@@ -457,7 +457,7 @@
                         <div class="pos-cart-header">
                             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
                                 <div><label class="field-label" style="margin-top:0;">📅 Date</label><input type="date" id="sellDate" style="padding:8px;"></div>
-                                <div><label class="field-label" style="margin-top:0;">🏢 Branch</label><select id="sellBranch" style="padding:8px;"></select></div>
+                                <div><label class="field-label" style="margin-top:0;">🏢 Branch</label><select id="sellBranch" onchange="posPage=1; renderSellProducts()" style="padding:8px;"></select></div>
                             </div>
                             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
                                 <div><label class="field-label" style="margin-top:0;">💳 Payment</label><select id="sellPaymentMethod" onchange="toggleCreditFields()" style="padding:8px;"><option value="cash">💵 Cash</option><option value="transfer">🏦 Transfer</option><option value="credit">📝 Credit</option></select></div>
@@ -724,8 +724,8 @@
                     </div>
                     <div class="section-body open" id="bodyExpiryList">
                         <div style="display:flex; gap:12px; margin-bottom:20px;">
-                            <input type="text" class="search-box" id="searchExpiry" placeholder="🔍 Search..." oninput="loadInventory()" style="flex:1;">
-                            <select id="filterBranchAlert" onchange="loadInventory()" style="width:180px;">
+                            <input type="text" class="search-box" id="searchExpiry" placeholder="🔍 Search..." oninput="expPage=1; lowPage=1; loadInventory()" style="flex:1;">
+                            <select id="filterBranchAlert" onchange="expPage=1; lowPage=1; loadInventory()" style="width:180px;">
                                 <option value="all">All Branches</option>
                             </select>
                         </div>
@@ -1136,232 +1136,248 @@
             </div>
         </div>
 
-        <!-- PANEL 9 (Settings) -->
+        <!-- PANEL 9 (Settings - No Duplicate Heading Wrapper) -->
         <div class="panel" id="panel9">
             <div class="settings-container" style="max-width: 100%; margin: 0 auto;">
-                <div class="section-collapsible" style="background: transparent; border: none; box-shadow: none; overflow: visible;">
-                    <div class="section-header open" style="background: var(--card-bg); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow-sm);" onclick="document.getElementById('bodySettings').classList.toggle('open'); this.classList.toggle('open');">
-                        <div class="sec-left"><span class="sec-arrow">▶</span><span class="sec-icon">⚙️</span><span class="sec-title">Settings</span></div>
+                <div class="section-body open" id="bodySettings" style="background: transparent; padding: 0;">
+
+                    <!-- PHARMACY INFO -->
+                    <div class="section-collapsible">
+                        <div class="section-header" onclick="document.getElementById('bodyPhName').classList.toggle('open'); this.classList.toggle('open');">
+                            <div class="sec-left"><span class="sec-arrow">▶</span><span class="sec-icon">🏥</span><span class="sec-title">Pharmacy Info</span></div>
+                        </div>
+                        <div class="section-body" id="bodyPhName">
+                            <label class="field-label">Pharmacy Name</label>
+                            <div class="input-group"><i>🏥</i><input type="text" id="settingPhName" placeholder="e.g. Hሃ HaniTech Pharmacy"></div>
+                            <label class="field-label">Phone Number</label>
+                            <div class="input-group"><i>📞</i><input type="text" id="settingPhPhone" placeholder="+251 ..."></div>
+                            <button class="btn btn-primary" onclick="savePharmacyInfo()">💾 Save Info</button>
+                        </div>
                     </div>
-                    <div class="section-body open" id="bodySettings" style="background: var(--panel-bg);">
 
-                            <!-- PHARMACY INFO -->
-                            <div class="section-collapsible">
-                                <div class="section-header" onclick="document.getElementById('bodyPhName').classList.toggle('open'); this.classList.toggle('open');">
-                                    <div class="sec-left"><span class="sec-arrow">▶</span><span class="sec-icon">🏥</span><span class="sec-title">Pharmacy Info</span></div>
-                                </div>
-                                <div class="section-body" id="bodyPhName">
-                                    <label class="field-label">Pharmacy Name</label>
-                                    <div class="input-group"><i>🏥</i><input type="text" id="settingPhName" placeholder="e.g. Hሃ HaniTech Pharmacy"></div>
-                                    <label class="field-label">Phone Number</label>
-                                    <div class="input-group"><i>📞</i><input type="text" id="settingPhPhone" placeholder="+251 ..."></div>
-                                    <button class="btn btn-primary" onclick="savePharmacyInfo()">💾 Save Info</button>
-                                </div>
-                            </div>
-
-                            <!-- EMPLOYEE MANAGEMENT -->
-                            <div class="section-collapsible">
-                                <div class="section-header" onclick="document.getElementById('bodyEmployeeMgr').classList.toggle('open'); this.classList.toggle('open');">
-                                    <div class="sec-left"><span class="sec-arrow">▶</span><span class="sec-icon">👥</span><span class="sec-title">Employee Management</span></div>
-                                </div>
-                                <div class="section-body" id="bodyEmployeeMgr">
-                                    <div style="background: var(--bg); padding: 16px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 20px;">
-                                        <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 12px; color: #d97706;" id="empFormTitle">➕ Add New Employee</h4>
-                                        <input type="hidden" id="editEmpId">
-                                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-                                            <div><label class="field-label" for="empEmail">📧 Email</label><input type="email" id="empEmail" placeholder="employee@pharmacy.com"></div>
-                                            <div><label class="field-label" for="empPassword">🔒 Password</label><input type="password" id="empPassword" placeholder="Min 6 characters"></div>
-                                            <div>
-                                                <label class="field-label" for="empRole">👤 Role</label>
-                                                <select id="empRole">
-                                                    <option value="employee">👤 Employee</option>
-                                                    <option value="manager">🎯 Manager</option>
-                                                    <option value="accountant">📊 Accountant</option>
-                                                </select>
-                                            </div>
-                                            <div id="empBranchWrapper">
-                                                <label class="field-label" for="empBranch">🏢 Assigned Branch</label>
-                                                <select id="empBranch"></select>
-                                            </div>
-                                        </div>
-                                        <div style="display:flex; justify-content:space-between; align-items:center; margin-top: 15px; padding: 10px; background: rgba(255, 209, 0, 0.12); border-radius: 8px;">
-                                            <div>
-                                                <div style="font-weight:600; font-size:13px;">View All Branches</div>
-                                                <div style="font-size:11px; color:var(--text-muted);">Allow this user to see data from all branches.</div>
-                                            </div>
-                                            <label class="toggle-switch"><input type="checkbox" id="empViewAllBranches" onchange="toggleEmpBranchField()"><span class="slider"></span></label>
-                                        </div>
-                                        <div style="display:flex; gap: 10px; margin-top:15px; justify-content: flex-end;">
-                                            <button class="btn btn-outline" style="width:auto; padding:10px 24px; margin-top:0; display:none;" onclick="resetEmployeeForm()" id="btnCancelEdit">Cancel</button>
-                                            <button class="btn btn-success" style="width:auto; padding:10px 24px; margin-top:0;" onclick="saveEmployee()" id="btnSaveEmp">➕ Create Employee</button>
-                                        </div>
-                                    </div>
-                                    <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 12px;">📋 Current Employees</h4>
-                                    <div id="employeeListDisplay" style="width: 100%; overflow-x: auto;">
-                                        <p style="text-align:center; color:var(--text-muted);">Loading employees...</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- SECURITY & PASSWORD -->
-                            <div class="section-collapsible">
-                                <div class="section-header" onclick="document.getElementById('bodyPass').classList.toggle('open'); this.classList.toggle('open');">
-                                    <div class="sec-left"><span class="sec-arrow">▶</span><span class="sec-icon">🔒</span><span class="sec-title">Security & Password</span></div>
-                                </div>
-                                <div class="section-body" id="bodyPass">
-                                    <label class="field-label">Current Password</label>
-                                    <div class="input-group"><i>🔑</i><input type="password" id="currentPasswordInput" placeholder="Enter current password"></div>
-                                    <label class="field-label">New Password</label>
-                                    <div class="input-group"><i>🔒</i><input type="password" id="newPasswordInput" placeholder="Enter new password"></div>
-                                    <label class="field-label">Confirm New Password</label>
-                                    <div class="input-group"><i>✅</i><input type="password" id="confirmPasswordInput" placeholder="Re-enter new password"></div>
-                                    <button class="btn btn-warning" onclick="changePassword()">🔄 Change Password</button>
-                                </div>
-                            </div>
-
-                            <div class="section-collapsible">
-                                <div class="section-header" onclick="document.getElementById('bodySysPref').classList.toggle('open'); this.classList.toggle('open');">
-                                    <div class="sec-left"><span class="sec-arrow">▶</span><span class="sec-icon">🌍</span><span class="sec-title">System Preferences</span></div>
-                                </div>
-                                <div class="section-body" id="bodySysPref">
-                                    <label class="field-label">Currency</label>
-                                    <div class="input-group"><i>💰</i><select id="settingCurrency"><option value="ETB">ETB (ብር)</option><option value="USD">USD ($)</option></select></div>
-                                    <label class="field-label">Language / ቋንቋ</label>
-                                    <div class="input-group"><i>🌐</i>
-                                        <select id="settingLanguage" onchange="previewLanguage(this.value)">
-                                            <option value="am">🇪🇹 አማርኛ (Amharic)</option>
-                                            <option value="en">🇬🇧 English</option>
+                    <!-- EMPLOYEE MANAGEMENT -->
+                    <div class="section-collapsible">
+                        <div class="section-header" onclick="document.getElementById('bodyEmployeeMgr').classList.toggle('open'); this.classList.toggle('open');">
+                            <div class="sec-left"><span class="sec-arrow">▶</span><span class="sec-icon">👥</span><span class="sec-title">Employee Management</span></div>
+                        </div>
+                        <div class="section-body" id="bodyEmployeeMgr">
+                            <div style="background: var(--bg); padding: 16px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 20px;">
+                                <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 12px; color: #d97706;" id="empFormTitle">➕ Add New Employee</h4>
+                                <input type="hidden" id="editEmpId">
+                                <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                    <div><label class="field-label" for="empEmail">📧 Email</label><input type="email" id="empEmail" placeholder="employee@pharmacy.com"></div>
+                                    <div><label class="field-label" for="empPassword">🔒 Password</label><input type="password" id="empPassword" placeholder="Min 6 characters"></div>
+                                    <div>
+                                        <label class="field-label" for="empRole">👤 Role</label>
+                                        <select id="empRole">
+                                            <option value="employee">👤 Employee</option>
+                                            <option value="manager">🎯 Manager</option>
+                                            <option value="accountant">📊 Accountant</option>
                                         </select>
                                     </div>
-
-                                    <button class="btn btn-primary" style="margin-top: 16px;" onclick="saveSystemPrefs()">💾 Save Preferences</button>
-                                </div>
-                            </div>
-
-                            <div class="section-collapsible">
-                                <div class="section-header" onclick="document.getElementById('bodyLimits').classList.toggle('open'); this.classList.toggle('open');">
-                                    <div class="sec-left"><span class="sec-arrow">▶</span><span class="sec-icon">📦</span><span class="sec-title">Limits & Alerts</span></div>
-                                </div>
-                                <div class="section-body" id="bodyLimits">
-                                    <label class="field-label">Low Stock Limit (Qty)</label>
-                                    <div class="input-group"><i>⚠️</i><input type="number" id="settingStockLimit" placeholder="e.g. 10"></div>
-                                    <label class="field-label">Expiry Alert Limit (Days)</label>
-                                    <div class="input-group"><i>📅</i><input type="number" id="settingExpiryLimit" placeholder="e.g. 30"></div>
-                                    <button class="btn btn-primary" onclick="saveLimits()">💾 Save Limits</button>
-                                </div>
-                            </div>
-
-                            <div class="section-collapsible">
-                                <div class="section-header" onclick="document.getElementById('bodyNotif').classList.toggle('open'); this.classList.toggle('open');">
-                                    <div class="sec-left"><span class="sec-arrow">▶</span><span class="sec-icon">🔔</span><span class="sec-title">Notifications</span></div>
-                                </div>
-                                <div class="section-body" id="bodyNotif">
-                                    <div class="perm-row"><span>📦 Low Stock Alerts</span><label class="toggle-switch"><input type="checkbox" id="notifLowStock" checked><span class="slider"></span></label></div>
-                                    <div class="perm-row"><span>📅 Expiry Reminders</span><label class="toggle-switch"><input type="checkbox" id="notifExpiry" checked><span class="slider"></span></label></div>
-                                    <div class="perm-row"><span>💳 New Credit Alerts</span><label class="toggle-switch"><input type="checkbox" id="notifCredit"><span class="slider"></span></label></div>
-                                    <button class="btn btn-primary" style="margin-top: 16px;" onclick="saveNotifications()">💾 Save Notifications</button>
-                                </div>
-                            </div>
-
-                            <div class="section-collapsible" style="grid-column: 1 / -1;">
-                                <div class="section-header" onclick="document.getElementById('bodyPerms').classList.toggle('open'); this.classList.toggle('open');">
-                                    <div class="sec-left"><span class="sec-arrow">▶</span><span class="sec-icon">🎯</span><span class="sec-title">Employee Permissions</span></div>
-                                </div>
-                                <div class="section-body" id="bodyPerms">
-                                    <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">Toggle which tabs each role can access. <br><i>Note: Owner always has full access.</i></p>
-                                    <div class="role-grid" id="permissionGrid"></div>
-                                    <button class="btn btn-primary" style="margin-top:20px;" onclick="savePermissions()">💾 Save Permissions</button>
-                                </div>
-                            </div>
-
-                            <div class="section-collapsible" style="grid-column: 1 / -1;">
-                                <div class="section-header" onclick="document.getElementById('bodyAudit').classList.toggle('open'); this.classList.toggle('open');">
-                                    <div class="sec-left"><span class="sec-arrow">▶</span><span class="sec-icon">📝</span><span class="sec-title">Recent Activity (Audit Trail)</span></div>
-                                </div>
-                                <div class="section-body" id="bodyAudit">
-                                    <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">Track who made changes to the system and when.</p>
-                                    <div class="audit-list" id="auditTrailList"></div>
-                                    <button class="btn btn-outline" style="margin-top: 20px; border-color: #ef4444; color: #ef4444;" onclick="clearAuditDisplay()">🧹 Clear Activity Display</button>
-                                </div>
-                            </div>
-
-                            <div class="section-collapsible">
-                                <div class="section-header" onclick="document.getElementById('bodyBranchMgr').classList.toggle('open'); this.classList.toggle('open');">
-                                    <div class="sec-left"><span class="sec-arrow">▶</span><span class="sec-icon">🏢</span><span class="sec-title">Branches</span></div>
-                                </div>
-                                <div class="section-body" id="bodyBranchMgr">
-                                    <div style="display:flex; gap:10px; margin-bottom:10px;">
-                                        <div class="input-group" style="flex:1; margin-bottom:0;"><i>🏢</i><input type="text" id="newBranch" placeholder="New Branch"></div>
-                                        <button class="btn btn-primary" style="width:auto; margin-top:0; padding:0 16px;" onclick="addBranch()">+ Add</button>
-                                    </div>
-                                    <div class="cat-tags" id="branchListDisplay"></div>
-                                </div>
-                            </div>
-
-                            <div class="section-collapsible">
-                                <div class="section-header" onclick="document.getElementById('bodyCustMgr').classList.toggle('open'); this.classList.toggle('open');">
-                                    <div class="sec-left"><span class="sec-arrow">▶</span><span class="sec-icon">🏪</span><span class="sec-title">Customers</span></div>
-                                </div>
-                                <div class="section-body" id="bodyCustMgr">
-                                    <div style="display:flex; gap:10px; margin-bottom:10px;">
-                                        <div class="input-group" style="flex:1; margin-bottom:0;"><i>🏪</i><input type="text" id="newCustomer" placeholder="New Customer"></div>
-                                        <button class="btn btn-primary" style="width:auto; margin-top:0; padding:0 16px;" onclick="addCustomer()">+ Add</button>
-                                    </div>
-                                    <div class="cat-tags" id="customerListDisplay"></div>
-                                </div>
-                            </div>
-
-                            <div class="section-collapsible">
-                                <div class="section-header" onclick="document.getElementById('bodyBackup').classList.toggle('open'); this.classList.toggle('open');">
-                                    <div class="sec-left"><span class="sec-arrow">▶</span><span class="sec-icon">💾</span><span class="sec-title">Backup & Restore</span></div>
-                                </div>
-                                <div class="section-body" id="bodyBackup">
-                                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                                        <button class="btn btn-primary" style="flex:1;" onclick="backupData()">📥 Download</button>
-                                        <button class="btn btn-primary" style="flex:1; background:#f59e0b;" onclick="document.getElementById('restoreFile').click()">📤 Restore</button>
-                                        <input type="file" id="restoreFile" accept=".json" style="display:none;" onchange="restoreData(event)">
+                                    <div id="empBranchWrapper">
+                                        <label class="field-label" for="empBranch">🏢 Assigned Branch</label>
+                                        <select id="empBranch"></select>
                                     </div>
                                 </div>
-                            </div>
-
-                            <div class="section-collapsible" style="grid-column: 1 / -1;">
-                                <div class="section-header" onclick="document.getElementById('bodySupport').classList.toggle('open'); this.classList.toggle('open');">
-                                    <div class="sec-left"><span class="sec-arrow">▶</span><span class="sec-icon">📞</span><span class="sec-title">Support & Help</span></div>
-                                </div>
-                                <div class="section-body" id="bodySupport">
-                                    <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">Need help? Contact Hሃ HaniTech support using the information below.</p>
-                                    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:15px;">
-                                        <div style="background:var(--bg); padding:15px; border-radius:10px; border:1px solid var(--border); text-align:center;">
-                                            <div style="font-size:24px; margin-bottom:8px;">📞</div>
-                                            <div style="font-size:11px; color:var(--text-muted); font-weight:600; text-transform:uppercase;">Phone</div>
-                                            <div id="supportInfoPhone" style="font-size:14px; font-weight:700; color:var(--text-main); margin-top:4px; word-break:break-all;">-</div>
-                                        </div>
-                                        <div style="background:var(--bg); padding:15px; border-radius:10px; border:1px solid var(--border); text-align:center;">
-                                            <div style="font-size:24px; margin-bottom:8px;">📧</div>
-                                            <div style="font-size:11px; color:var(--text-muted); font-weight:600; text-transform:uppercase;">Email</div>
-                                            <div id="supportInfoEmail" style="font-size:14px; font-weight:700; color:var(--text-main); margin-top:4px; word-break:break-all;">-</div>
-                                        </div>
-                                        <div style="background:var(--bg); padding:15px; border-radius:10px; border:1px solid var(--border); text-align:center;">
-                                            <div style="font-size:24px; margin-bottom:8px;">✈️</div>
-                                            <div style="font-size:11px; color:var(--text-muted); font-weight:600; text-transform:uppercase;">Telegram</div>
-                                            <div id="supportInfoTelegram" style="font-size:14px; font-weight:700; color:var(--text-main); margin-top:4px; word-break:break-all;">-</div>
-                                        </div>
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-top: 15px; padding: 10px; background: rgba(255, 209, 0, 0.12); border-radius: 8px;">
+                                    <div>
+                                        <div style="font-weight:600; font-size:13px;">View All Branches</div>
+                                        <div style="font-size:11px; color:var(--text-muted);">Allow this user to see data from all branches.</div>
                                     </div>
+                                    <label class="toggle-switch"><input type="checkbox" id="empViewAllBranches" onchange="toggleEmpBranchField()"><span class="slider"></span></label>
+                                </div>
+                                <div style="display:flex; gap: 10px; margin-top:15px; justify-content: flex-end;">
+                                    <button class="btn btn-outline" style="width:auto; padding:10px 24px; margin-top:0; display:none;" onclick="resetEmployeeForm()" id="btnCancelEdit">Cancel</button>
+                                    <button class="btn btn-success" style="width:auto; padding:10px 24px; margin-top:0;" onclick="saveEmployee()" id="btnSaveEmp">➕ Create Employee</button>
                                 </div>
                             </div>
-
-                            <div class="section-collapsible danger-zone">
-                                <div class="section-header" onclick="document.getElementById('bodyReset').classList.toggle('open'); this.classList.toggle('open');">
-                                    <div class="sec-left"><span class="sec-arrow">▶</span><span class="sec-icon">⚠️</span><span class="sec-title">Danger Zone</span></div>
-                                </div>
-                                <div class="section-body" id="bodyReset">
-                                    <div class="warning-text">
-                                        <strong>Warning:</strong> This will delete all medicines, sales, and expenses permanently!
-                                    </div>
-                                    <button class="btn btn-danger" onclick="resetAllData()">🗑️ Reset All Data</button>
-                                </div>
+                            <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 12px;">📋 Current Employees</h4>
+                            <div id="employeeListDisplay" style="width: 100%; overflow-x: auto;">
+                                <p style="text-align:center; color:var(--text-muted);">Loading employees...</p>
                             </div>
+                        </div>
                     </div>
+
+                    <!-- SECURITY & PASSWORD -->
+                    <div class="section-collapsible">
+                        <div class="section-header" onclick="document.getElementById('bodyPass').classList.toggle('open'); this.classList.toggle('open');">
+                            <div class="sec-left"><span class="sec-arrow">▶</span><span class="sec-icon">🔒</span><span class="sec-title">Security & Password</span></div>
+                        </div>
+                        <div class="section-body" id="bodyPass">
+                            <label class="field-label">Current Password</label>
+                            <div class="input-group"><i>🔑</i><input type="password" id="currentPasswordInput" placeholder="Enter current password"></div>
+                            <label class="field-label">New Password</label>
+                            <div class="input-group"><i>🔒</i><input type="password" id="newPasswordInput" placeholder="Enter new password"></div>
+                            <label class="field-label">Confirm New Password</label>
+                            <div class="input-group"><i>✅</i><input type="password" id="confirmPasswordInput" placeholder="Re-enter new password"></div>
+                            <button class="btn btn-warning" onclick="changePassword()">🔄 Change Password</button>
+                        </div>
+                    </div>
+
+                    <!-- SYSTEM PREFERENCES -->
+                    <div class="section-collapsible">
+                        <div class="section-header" onclick="document.getElementById('bodySysPref').classList.toggle('open'); this.classList.toggle('open');">
+                            <div class="sec-left"><span class="sec-arrow">▶</span><span class="sec-icon">🌍</span><span class="sec-title">System Preferences</span></div>
+                        </div>
+                        <div class="section-body" id="bodySysPref">
+                            <label class="field-label">Currency</label>
+                            <div class="input-group"><i>💰</i><select id="settingCurrency"><option value="ETB">ETB (ብር)</option><option value="USD">USD ($)</option></select></div>
+                            <label class="field-label">Language / ቋንቋ</label>
+                            <div class="input-group"><i>🌐</i>
+                                <select id="settingLanguage" onchange="previewLanguage(this.value)">
+                                    <option value="am">🇪🇹 አማርኛ (Amharic)</option>
+                                    <option value="en">🇬🇧 English</option>
+                                </select>
+                            </div>
+                            <div class="perm-row" style="margin-top: 12px; padding: 12px; background: var(--bg); border-radius: 10px; border: 1px solid var(--border);">
+                                <div>
+                                    <div style="font-weight:700; font-size:13px; color:var(--text-main);">🌙 Dark Mode</div>
+                                    <div style="font-size:11px; color:var(--text-muted);">Switch between light and dark theme</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="settingDarkMode" onchange="toggleDarkMode(this.checked)">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <button class="btn btn-primary" style="margin-top: 16px;" onclick="saveSystemPrefs()">💾 Save Preferences</button>
+                        </div>
+                    </div>
+
+                    <!-- LIMITS & ALERTS -->
+                    <div class="section-collapsible">
+                        <div class="section-header" onclick="document.getElementById('bodyLimits').classList.toggle('open'); this.classList.toggle('open');">
+                            <div class="sec-left"><span class="sec-arrow">▶</span><span class="sec-icon">📦</span><span class="sec-title">Limits & Alerts</span></div>
+                        </div>
+                        <div class="section-body" id="bodyLimits">
+                            <label class="field-label">Low Stock Limit (Qty)</label>
+                            <div class="input-group"><i>⚠️</i><input type="number" id="settingStockLimit" placeholder="e.g. 10"></div>
+                            <label class="field-label">Expiry Alert Limit (Days)</label>
+                            <div class="input-group"><i>📅</i><input type="number" id="settingExpiryLimit" placeholder="e.g. 30"></div>
+                            <button class="btn btn-primary" onclick="saveLimits()">💾 Save Limits</button>
+                        </div>
+                    </div>
+
+                    <!-- NOTIFICATIONS -->
+                    <div class="section-collapsible">
+                        <div class="section-header" onclick="document.getElementById('bodyNotif').classList.toggle('open'); this.classList.toggle('open');">
+                            <div class="sec-left"><span class="sec-arrow">▶</span><span class="sec-icon">🔔</span><span class="sec-title">Notifications</span></div>
+                        </div>
+                        <div class="section-body" id="bodyNotif">
+                            <div class="perm-row"><span>📦 Low Stock Alerts</span><label class="toggle-switch"><input type="checkbox" id="notifLowStock" checked><span class="slider"></span></label></div>
+                            <div class="perm-row"><span>📅 Expiry Reminders</span><label class="toggle-switch"><input type="checkbox" id="notifExpiry" checked><span class="slider"></span></label></div>
+                            <div class="perm-row"><span>💳 New Credit Alerts</span><label class="toggle-switch"><input type="checkbox" id="notifCredit"><span class="slider"></span></label></div>
+                            <button class="btn btn-primary" style="margin-top: 16px;" onclick="saveNotifications()">💾 Save Notifications</button>
+                        </div>
+                    </div>
+
+                    <!-- EMPLOYEE PERMISSIONS -->
+                    <div class="section-collapsible" style="grid-column: 1 / -1;">
+                        <div class="section-header" onclick="document.getElementById('bodyPerms').classList.toggle('open'); this.classList.toggle('open');">
+                            <div class="sec-left"><span class="sec-arrow">▶</span><span class="sec-icon">🎯</span><span class="sec-title">Employee Permissions</span></div>
+                        </div>
+                        <div class="section-body" id="bodyPerms">
+                            <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">Toggle which tabs each role can access. <br><i>Note: Owner always has full access.</i></p>
+                            <div class="role-grid" id="permissionGrid"></div>
+                            <button class="btn btn-primary" style="margin-top:20px;" onclick="savePermissions()">💾 Save Permissions</button>
+                        </div>
+                    </div>
+
+                    <!-- AUDIT TRAIL -->
+                    <div class="section-collapsible" style="grid-column: 1 / -1;">
+                        <div class="section-header" onclick="document.getElementById('bodyAudit').classList.toggle('open'); this.classList.toggle('open');">
+                            <div class="sec-left"><span class="sec-arrow">▶</span><span class="sec-icon">📝</span><span class="sec-title">Recent Activity (Audit Trail)</span></div>
+                        </div>
+                        <div class="section-body" id="bodyAudit">
+                            <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">Track who made changes to the system and when.</p>
+                            <div class="audit-list" id="auditTrailList"></div>
+                            <button class="btn btn-outline" style="margin-top: 20px; border-color: #ef4444; color: #ef4444;" onclick="clearAuditDisplay()">🧹 Clear Activity Display</button>
+                        </div>
+                    </div>
+
+                    <!-- BRANCHES -->
+                    <div class="section-collapsible">
+                        <div class="section-header" onclick="document.getElementById('bodyBranchMgr').classList.toggle('open'); this.classList.toggle('open');">
+                            <div class="sec-left"><span class="sec-arrow">▶</span><span class="sec-icon">🏢</span><span class="sec-title">Branches</span></div>
+                        </div>
+                        <div class="section-body" id="bodyBranchMgr">
+                            <div style="display:flex; gap:10px; margin-bottom:10px;">
+                                <div class="input-group" style="flex:1; margin-bottom:0;"><i>🏢</i><input type="text" id="newBranch" placeholder="New Branch"></div>
+                                <button class="btn btn-primary" style="width:auto; margin-top:0; padding:0 16px;" onclick="addBranch()">+ Add</button>
+                            </div>
+                            <div class="cat-tags" id="branchListDisplay"></div>
+                        </div>
+                    </div>
+
+                    <!-- CUSTOMERS -->
+                    <div class="section-collapsible">
+                        <div class="section-header" onclick="document.getElementById('bodyCustMgr').classList.toggle('open'); this.classList.toggle('open');">
+                            <div class="sec-left"><span class="sec-arrow">▶</span><span class="sec-icon">🏪</span><span class="sec-title">Customers</span></div>
+                        </div>
+                        <div class="section-body" id="bodyCustMgr">
+                            <div style="display:flex; gap:10px; margin-bottom:10px;">
+                                <div class="input-group" style="flex:1; margin-bottom:0;"><i>🏪</i><input type="text" id="newCustomer" placeholder="New Customer"></div>
+                                <button class="btn btn-primary" style="width:auto; margin-top:0; padding:0 16px;" onclick="addCustomer()">+ Add</button>
+                            </div>
+                            <div class="cat-tags" id="customerListDisplay"></div>
+                        </div>
+                    </div>
+
+                    <!-- BACKUP & RESTORE -->
+                    <div class="section-collapsible">
+                        <div class="section-header" onclick="document.getElementById('bodyBackup').classList.toggle('open'); this.classList.toggle('open');">
+                            <div class="sec-left"><span class="sec-arrow">▶</span><span class="sec-icon">💾</span><span class="sec-title">Backup & Restore</span></div>
+                        </div>
+                        <div class="section-body" id="bodyBackup">
+                            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                                <button class="btn btn-primary" style="flex:1;" onclick="backupData()">📥 Download</button>
+                                <button class="btn btn-primary" style="flex:1; background:#f59e0b;" onclick="document.getElementById('restoreFile').click()">📤 Restore</button>
+                                <input type="file" id="restoreFile" accept=".json" style="display:none;" onchange="restoreData(event)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUPPORT & HELP -->
+                    <div class="section-collapsible" style="grid-column: 1 / -1;">
+                        <div class="section-header" onclick="document.getElementById('bodySupport').classList.toggle('open'); this.classList.toggle('open');">
+                            <div class="sec-left"><span class="sec-arrow">▶</span><span class="sec-icon">📞</span><span class="sec-title">Support & Help</span></div>
+                        </div>
+                        <div class="section-body" id="bodySupport">
+                            <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">Need help? Contact Hሃ HaniTech support using the information below.</p>
+                            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:15px;">
+                                <div style="background:var(--bg); padding:15px; border-radius:10px; border:1px solid var(--border); text-align:center;">
+                                    <div style="font-size:24px; margin-bottom:8px;">📞</div>
+                                    <div style="font-size:11px; color:var(--text-muted); font-weight:600; text-transform:uppercase;">Phone</div>
+                                    <div id="supportInfoPhone" style="font-size:14px; font-weight:700; color:var(--text-main); margin-top:4px; word-break:break-all;">-</div>
+                                </div>
+                                <div style="background:var(--bg); padding:15px; border-radius:10px; border:1px solid var(--border); text-align:center;">
+                                    <div style="font-size:24px; margin-bottom:8px;">📧</div>
+                                    <div style="font-size:11px; color:var(--text-muted); font-weight:600; text-transform:uppercase;">Email</div>
+                                    <div id="supportInfoEmail" style="font-size:14px; font-weight:700; color:var(--text-main); margin-top:4px; word-break:break-all;">-</div>
+                                </div>
+                                <div style="background:var(--bg); padding:15px; border-radius:10px; border:1px solid var(--border); text-align:center;">
+                                    <div style="font-size:24px; margin-bottom:8px;">✈️</div>
+                                    <div style="font-size:11px; color:var(--text-muted); font-weight:600; text-transform:uppercase;">Telegram</div>
+                                    <div id="supportInfoTelegram" style="font-size:14px; font-weight:700; color:var(--text-main); margin-top:4px; word-break:break-all;">-</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DANGER ZONE -->
+                    <div class="section-collapsible danger-zone">
+                        <div class="section-header" onclick="document.getElementById('bodyReset').classList.toggle('open'); this.classList.toggle('open');">
+                            <div class="sec-left"><span class="sec-arrow">▶</span><span class="sec-icon">⚠️</span><span class="sec-title">Danger Zone</span></div>
+                        </div>
+                        <div class="section-body" id="bodyReset">
+                            <div class="warning-text">
+                                <strong>Warning:</strong> This will delete all medicines, sales, and expenses permanently!
+                            </div>
+                            <button class="btn btn-danger" onclick="resetAllData()">🗑️ Reset All Data</button>
+                        </div>
+                    </div>
+
                 </div>
             </div>
         </div>
