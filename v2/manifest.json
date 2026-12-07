@@ -1,0 +1,16 @@
+{
+  "name": "Hሃ HaniTech Pharmacy Tracker",
+  "short_name": "Hሃ HaniTech",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#2D323A",
+  "theme_color": "#2D323A",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2966/2966327.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
