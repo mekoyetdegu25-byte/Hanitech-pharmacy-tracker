@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hሃ HaniTech Pharmacy Tracker</title>
+    <style>
+        :root {
+            --primary: #f5b800;
+            --primary-bright: #FFD100;
+            --primary-hover: #e0a800;
+            --charcoal: #2D323A;
+            --charcoal-dark: #1f2329;
+            --bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --radius: 18px;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.08);
+            --panel-bg: #f1f5f9;
+            --input-bg: #f8fafc;
+        }
+
+        body.dark-mode {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --panel-bg: #0b1120;
+            --input-bg: #0f172a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text-main);
+            font-size: 14px;
+            margin: 0;
+            min-height: 100vh;
+            overflow: hidden;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* Splash Screen */
+        #splashScreen {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(145deg, #1f2329 0%, #2D323A 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            color: #fff;
+            transition: opacity 0.4s;
+        }
+
+        #splashScreen.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .logo-text {
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sub-text {
+            font-size: 14px;
+            margin-top: 8px;
+            color: #FFD100;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* Login Screen */
+        #loginScreen {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(180deg, #e2e8f0 0%, #f8fafc 45%, #ffffff 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 1000;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        #loginScreen.hidden {
+            display: none;
+        }
+
+        .login-hero-bg {
+            position: relative;
+            width: 100%;
+            padding: 28px 20px 65px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.96) 0%, rgba(226, 232, 240, 0.85) 100%);
+        }
+
+        .metallic-brand-title {
+            font-size: 34px;
+            font-weight: 900;
+            letter-spacing: 2.5px;
+            margin-top: 8px;
+            background: linear-gradient(180deg, #d1d5db 0%, #6b7280 48%, #9ca3af 52%, #374151 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.2));
+        }
+
+        .login-subtitle {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2D323A;
+            margin-top: 2px;
+        }
+
+        .login-gold-line {
+            width: 190px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #FFD100, transparent);
+            margin: 10px auto 8px auto;
+        }
+
+        .login-tagline {
+            font-size: 14px;
+            font-style: italic;
+            font-weight: 600;
+            color: #334155;
+            letter-spacing: 0.5px;
+        }
+
+        .login-tagline span {
+            color: #eab308;
+            margin: 0 6px;
+        }
+
+        .login-med-illustration {
+            position: absolute;
+            right: 12%;
+            bottom: 24px;
+            z-index: 2;
+            pointer-events: none;
+            filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.15));
+        }
+
+        .login-wave-divider {
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .login-box {
+            position: relative;
+            z-index: 4;
+            background: #ffffff;
+            border-radius: 26px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+            padding: 28px 24px;
+            width: calc(100% - 36px);
+            max-width: 400px;
+            border: 1px solid #f1f5f9;
+            margin-top: -22px;
+            text-align: center;
+        }
+
+        .login-box h1 {
+            text-align: center;
+            color: var(--text-main);
+            font-size: 20px;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .login-input-wrap {
+            position: relative;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+        }
+
+        .login-input-wrap .l-icon {
+            position: absolute;
+            left: 16px;
+            color: #4b5563;
+            display: flex;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        .login-input-wrap input {
+            width: 100%;
+            padding: 14px 44px 14px 46px;
+            font-size: 15px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 14px;
+            background: #f8fafc;
+            color: #1e293b;
+            outline: none;
+        }
+
+        .login-input-wrap input:focus {
+            border-color: #FFD100;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(255, 209, 0, 0.25);
+        }
+
+        .toggle-pass-btn {
+            position: absolute;
+            right: 14px;
+            background: none;
+            border: none;
+            color: #4b5563;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            padding: 4px;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            font-size: 18px;
+            font-weight: 700;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(180deg, #FFE033 0%, #FFD100 100%);
+            color: #111827;
+            cursor: pointer;
+            margin-top: 6px;
+            box-shadow: 0 6px 14px rgba(255, 209, 0, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .login-footer-wrap {
+            width: 100%;
+            text-align: center;
+            margin-top: 16px;
+        }
+
+        .login-welcome-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            color: #1e293b;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 0 30px;
+            margin-bottom: 10px;
+        }
+
+        .login-welcome-divider::before,
+        .login-welcome-divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #cbd5e1;
+            max-width: 80px;
+        }
+
+        /* Main App & Curved Header */
+        #mainApp {
+            display: none;
+            height: 100vh;
+            width: 100%;
+            flex-direction: column;
+        }
+
+        #mainApp.show {
+            display: flex;
+        }
+
+        header {
+            background: linear-gradient(180deg, #3a404a 0%, #2D323A 100%);
+            color: #ffffff;
+            height: 82px;
+            flex-shrink: 0;
+            padding: 0 20px 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 102;
+            position: relative;
+            border-bottom: 4px solid #FFD100;
+            border-bottom-left-radius: 50% 18px;
+            border-bottom-right-radius: 50% 18px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        header .h-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        header .h-brand {
+            font-size: 12px;
+            color: #FFD100;
+            font-weight: 600;
+        }
+
+        .hdr-hamburger-btn {
+            background: none;
+            border: none;
+            color: #ffffff;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 4px 8px;
+        }
+
+        .hdr-bell-btn {
+            position: relative;
+            background: none;
+            border: none;
+            color: #ffffff;
+            cursor: pointer;
+            padding: 6px;
+            display: flex;
+            align-items: center;
+        }
+
+        .hdr-bell-badge {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            background: #ef4444;
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 800;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-logout-hdr {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .main-content-wrapper {
+            display: flex;
+            flex-direction: row;
+            flex: 1;
+            overflow: hidden;
+            background: var(--panel-bg);
+        }
+
+        .tabs-wrapper {
+            display: flex;
+            flex-direction: row;
+            flex: 1;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .tabs {
+            display: flex;
+            flex-direction: column;
+            width: 260px;
+            background: var(--card-bg);
+            border-right: 1px solid var(--border);
+            padding: 16px 12px;
+            gap: 4px;
+            overflow-y: auto;
+            flex-shrink: 0;
+            height: 100%;
+        }
+
+        .menu-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 10px;
+        }
+
+        .menu-header.active {
+            background: rgba(255, 209, 0, 0.22);
+            color: #111827;
+            font-weight: 700;
+            border-left: 4px solid #FFD100;
+        }
+
+        .sub-menu {
+            display: none;
+            flex-direction: column;
+            padding-left: 36px;
+            margin-top: 4px;
+            gap: 2px;
+        }
+
+        .sub-menu.open {
+            display: flex;
+        }
+
+        .sub-menu label {
+            padding: 8px 12px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sub-menu label.active {
+            background: #FFD100;
+            color: #111827;
+            font-weight: 700;
+        }
+
+        .panels {
+            flex: 1;
+            padding: 20px;
+            background: var(--panel-bg);
+            overflow-y: auto;
+            width: calc(100% - 260px);
+        }
+
+        .panel, .sub-panel {
+            display: none;
+        }
+
+        .panel.active, .sub-panel.active {
+            display: block !important;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--input-bg);
+            color: var(--text-main);
+            outline: none;
+        }
+
+        label.field-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 6px;
+            margin-top: 12px;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        .btn-primary { background: #2D323A; color: #FFD100; }
+        .btn-success { background: #FFD100; color: #111827; }
+        .btn-danger { background: #ef4444; color: #fff; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
+
+        /* Dashboard */
+        .dash-greeting-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 14px 18px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+        }
+
+        .dash-grid {
+            display: grid;
+            gap: 14px;
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .dash-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .dash-card.gold-bottom { border-bottom: 4px solid #FFD100; }
+        .dash-card.gray-bottom { border-bottom: 4px solid #cbd5e1; }
+
+        .dash-kpi-circle {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #3a404a;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .dash-kpi-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+
+        .dash-val-number {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .dash-val-number.alert-red { color: #dc2626; }
+
+        .dash-chart-card, .dash-recent-card {
+            grid-column: 1 / -1;
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 18px;
+            border: 1px solid var(--border);
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .recent-tx-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .recent-tx-pill-gold {
+            background: #FFE55C;
+            color: #111827;
+            font-weight: 800;
+            font-size: 14px;
+            padding: 8px 16px;
+            border-radius: 20px;
+        }
+
+        .recent-tx-pill-gray {
+            background: #e2e8f0;
+            color: #1e293b;
+            font-weight: 800;
+            font-size: 14px;
+            padding: 8px 16px;
+            border-radius: 20px;
+        }
+
+        .section-collapsible {
+            background: var(--card-bg);
+            border-radius: 18px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            cursor: pointer;
+        }
+
+        .section-body {
+            display: none;
+            padding: 16px 20px 20px 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .section-body.open { display: block !important; }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card-bg);
+        }
+
+        .data-table th, .data-table td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+
+        .pos-layout {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+        }
+
+        .pos-cart, .pos-products {
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            padding: 16px;
+        }
+
+        .pos-products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .product-card {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            cursor: pointer;
+        }
+
+        .mobile-bottom-nav { display: none; }
+        .modern-mobile-menu { display: none; }
+
+        .toast-notification {
+            position: fixed;
+            top: 85px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: #2D323A;
+            color: #FFD100;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            z-index: 9999;
+            opacity: 0;
+            transition: all 0.3s;
+            pointer-events: none;
+        }
+
+        .toast-notification.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .tabs { display: none !important; }
+            .panels { width: 100% !important; padding: 14px 14px 96px 14px !important; }
+            header { padding: 0 14px 8px 14px !important; height: 76px !important; }
+            .mobile-bottom-nav {
+                display: flex !important;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                height: 74px;
+                background: #ffffff;
+                border-top: 3px solid #FFD100;
+                border-top-left-radius: 22px;
+                border-top-right-radius: 22px;
+                z-index: 999;
+                box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.08);
+                padding: 4px 8px;
+                align-items: center;
+            }
+            .mobile-nav-item {
+                flex: 1;
+                height: 60px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                gap: 3px;
+                color: #2D323A;
+                border: none;
+                background: transparent;
+                border-radius: 16px;
+            }
+            .mobile-nav-item.active {
+                background: #FFD100;
+                color: #111827 !important;
+                box-shadow: 0 4px 12px rgba(255, 209, 0, 0.4);
+                transform: translateY(-3px);
+            }
+            .mobile-nav-item .nav-label { font-size: 11px; font-weight: 700; }
+            .dash-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 12px !important; }
+            .pos-layout { grid-template-columns: 1fr !important; }
+            .modern-mobile-menu.open {
+                display: block;
+                position: fixed;
+                top: 78px;
+                left: 15px;
+                right: 15px;
+                background: var(--card-bg);
+                border-radius: 18px;
+                box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+                z-index: 1000;
+                padding: 12px;
+            }
+            .modern-menu-item { padding: 10px; font-weight: 600; cursor: pointer; border-radius: 8px; }
+            .modern-menu-item.active { background: rgba(255,209,0,0.25); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Splash Screen -->
+    <div id="splashScreen">
+        <div class="logo-text">
+            <svg width="46" height="40" viewBox="0 0 110 92" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="splashGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#FFE55C"/>
+                        <stop offset="50%" stop-color="#FFD100"/>
+                        <stop offset="100%" stop-color="#C98A00"/>
+                    </linearGradient>
+                    <linearGradient id="splashSilver" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#F8FAFC"/>
+                        <stop offset="55%" stop-color="#CBD5E1"/>
+                        <stop offset="100%" stop-color="#64748B"/>
+                    </linearGradient>
+                </defs>
+                <path d="M52,10 A36,36 0 1,0 52,82 A30,30 0 1,1 52,10 Z" fill="url(#splashGold)"/>
+                <path d="M58,10 A36,36 0 1,1 58,82 A30,30 0 1,0 58,10 Z" fill="url(#splashSilver)"/>
+                <text x="16" y="57" font-family="Arial Black, sans-serif" font-weight="900" font-size="34" fill="url(#splashGold)">H</text>
+                <text x="53" y="57" font-family="Noto Sans Ethiopic, sans-serif" font-weight="900" font-size="33" fill="url(#splashSilver)">ሃ</text>
+            </svg>
+            <span>HaniTech</span>
+        </div>
+        <div class="sub-text">Pharmacy Tracker</div>
+    </div>
+
+    <!-- Login Screen (100% Hሃ Emblem) -->
+    <div id="loginScreen">
+        <div class="login-hero-bg">
+            <svg width="96" height="78" viewBox="0 0 120 96" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="loginGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#FFF078"/>
+                        <stop offset="48%" stop-color="#FFD100"/>
+                        <stop offset="100%" stop-color="#B87D00"/>
+                    </linearGradient>
+                    <linearGradient id="loginSilverGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#FFFFFF"/>
+                        <stop offset="45%" stop-color="#CBD5E1"/>
+                        <stop offset="52%" stop-color="#64748B"/>
+                        <stop offset="100%" stop-color="#94A3B8"/>
+                    </linearGradient>
+                </defs>
+                <path d="M56,10 A38,38 0 1,0 56,86 A31,31 0 1,1 56,10 Z" fill="url(#loginGoldGrad)" stroke="#9A6B00" stroke-width="1"/>
+                <path d="M64,10 A38,38 0 1,1 64,86 A31,31 0 1,0 64,10 Z" fill="url(#loginSilverGrad)" stroke="#475569" stroke-width="1"/>
+                <text x="16" y="61" font-family="Arial Black, sans-serif" font-weight="900" font-size="38" fill="url(#loginGoldGrad)" stroke="#855A00" stroke-width="1.2">H</text>
+                <text x="55" y="61" font-family="Noto Sans Ethiopic, sans-serif" font-weight="900" font-size="37" fill="url(#loginSilverGrad)" stroke="#334155" stroke-width="1.1">ሃ</text>
+            </svg>
+
+            <div class="metallic-brand-title">HANITECH</div>
+            <div class="login-subtitle">Pharmacy Tracker</div>
+            <div class="login-gold-line"></div>
+            <div class="login-tagline">Manage <span>•</span> Track <span>•</span> Grow</div>
+
+            <svg class="login-med-illustration" width="76" height="58" viewBox="0 0 90 70" xmlns="http://www.w3.org/2000/svg">
+                <rect x="34" y="16" width="24" height="36" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+                <rect x="36" y="10" width="20" height="7" rx="2" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+                <rect x="36" y="25" width="20" height="16" fill="#FFD100" opacity="0.85"/>
+                <circle cx="46" cy="33" r="4" fill="#ffffff"/>
+                <line x1="46" y1="30.5" x2="46" y2="35.5" stroke="#d97706" stroke-width="1.6"/>
+                <line x1="43.5" y1="33" x2="48.5" y2="33" stroke="#d97706" stroke-width="1.6"/>
+                <ellipse cx="22" cy="49" rx="9" ry="5" transform="rotate(-22 22 49)" fill="#fef08a" stroke="#eab308" stroke-width="1.5"/>
+                <ellipse cx="69" cy="45" rx="9" ry="5" transform="rotate(18 69 45)" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+            </svg>
+
+            <svg class="login-wave-divider" viewBox="0 0 400 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0,25 C110,65 260,0 400,32 L400,60 L0,60 Z" fill="#cbd5e1" opacity="0.55"/>
+                <path d="M0,34 C130,5 270,62 400,24 L400,60 L0,60 Z" fill="#FFD100"/>
+                <path d="M0,44 C150,26 280,56 400,38 L400,60 L0,60 Z" fill="#ffffff"/>
+            </svg>
+        </div>
+
+        <div class="login-box">
+            <h1 id="loginTitle">Pharmacy Tracker</h1>
+            <div class="form-group">
+                <label id="lblUsername">Username</label>
+                <div class="login-input-wrap">
+                    <span class="l-icon">👤</span>
+                    <input type="text" id="loginUsername" placeholder="Username (admin)" autocomplete="username">
+                </div>
+            </div>
+            <div class="form-group">
+                <label id="lblPassword">Password</label>
+                <div class="login-input-wrap">
+                    <span class="l-icon">🔒</span>
+                    <input type="password" id="loginPassword" placeholder="Password (123)" autocomplete="current-password">
+                    <button type="button" class="toggle-pass-btn" onclick="toggleLoginPassword()">👁️</button>
+                </div>
+            </div>
+            <button type="button" class="btn-login" id="btnLogin" onclick="login()">
+                <span>➡️</span>
+                <span id="btnLoginText">Login</span>
+            </button>
+            <div id="loginStatus" style="margin-top:10px;font-size:12px;color:var(--text-muted);"></div>
+        </div>
+
+        <div class="login-footer-wrap">
+            <div class="login-welcome-divider">Welcome to Hሃ Pharmacy Tracker!</div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp">
+        <header>
+            <div style="display:flex;align-items:center;gap:12px;">
+                <button class="hdr-hamburger-btn" onclick="toggleMobileMenu()">☰</button>
+                <svg width="36" height="30" viewBox="0 0 110 92" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M52,10 A36,36 0 1,0 52,82 A30,30 0 1,1 52,10 Z" fill="#FFD100"/>
+                    <path d="M58,10 A36,36 0 1,1 58,82 A30,30 0 1,0 58,10 Z" fill="#e2e8f0"/>
+                    <text x="16" y="57" font-family="Arial Black, sans-serif" font-weight="900" font-size="34" fill="#FFD100">H</text>
+                    <text x="53" y="57" font-family="Noto Sans Ethiopic, sans-serif" font-weight="900" font-size="33" fill="#e2e8f0">ሃ</text>
+                </svg>
+                <div>
+                    <div class="h-title">HaniTech Pharmacy Tracker</div>
+                    <div class="h-brand">Hሃ Pharmacy System</div>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+                <span id="hdrUserRole" style="background:rgba(255,209,0,0.2);color:#FFD100;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;"></span>
+                <button class="hdr-bell-btn" onclick="handleNotificationBellClick()">
+                    🔔 <span class="hdr-bell-badge" id="hdrBellCount">0</span>
+                </button>
+                <button class="btn-logout-hdr" onclick="logout()">Logout</button>
+            </div>
+
+            <div class="modern-mobile-menu" id="modernMobileMenu">
+                <div class="modern-menu-item active" onclick="mobileMenuSelect('panel7','subdash')">📊 Dashboard</div>
+                <div class="modern-menu-item" onclick="mobileMenuSelect('panel2','sub2a')">💊 Add Medicine</div>
+                <div class="modern-menu-item" onclick="mobileMenuSelect('panel5','sub5')">📦 View Stock</div>
+                <div class="modern-menu-item" onclick="mobileMenuSelect('panel3','sub3')">🛒 Quick Sale</div>
+                <div class="modern-menu-item" onclick="mobileMenuSelect('panel9','sub9')">🧾 Sales Ledger</div>
+                <div class="modern-menu-item" onclick="mobileMenuSelect('panel6','sub6')">💸 Expenses</div>
+                <div class="modern-menu-item" onclick="mobileMenuSelect('panel10','sub10')">⚙️ Settings</div>
+            </div>
+        </header>
+
+        <div class="main-content-wrapper">
+            <div class="tabs-wrapper">
+                <div class="tabs" id="sidebarTabs">
+                    <div class="menu-header active" onclick="selectTab(7, 'subdash', this)">📈 Dashboard</div>
+                    <div class="menu-header" onclick="selectTab(2, 'sub2a', this)">💊 Add Medicine</div>
+                    <div class="menu-header" onclick="selectTab(5, 'sub5', this)">📦 View Stock</div>
+                    <div class="menu-header" onclick="selectTab(3, 'sub3', this)">🛒 Quick Sale</div>
+                    <div class="menu-header" onclick="selectTab(9, 'sub9', this)">🧾 Sales Ledger</div>
+                    <div class="menu-header" onclick="selectTab(6, 'sub6', this)">💸 Expenses</div>
+                    <div class="menu-header" onclick="selectTab(10, 'sub10', this)">⚙️ Settings</div>
+                </div>
+
+                <div class="panels">
+                    <!-- Dashboard -->
+                    <div id="panel7" class="panel active">
+                        <div id="subdash" class="sub-panel active">
+                            <div class="dash-greeting-card">
+                                <div style="font-size:32px;">🏥</div>
+                                <div>
+                                    <h3 id="dashGreetingTitle">Good Morning!</h3>
+                                    <p id="dashGreetingSub">Here's your pharmacy overview for today</p>
+                                </div>
+                            </div>
+                            <div class="dash-grid">
+                                <div class="dash-card gold-bottom">
+                                    <div class="dash-kpi-circle">💰</div>
+                                    <div>
+                                        <div class="dash-kpi-label">Today's Sales</div>
+                                        <div class="dash-val-number" id="dMonthRev">ETB 0</div>
+                                    </div>
+                                </div>
+                                <div class="dash-card gold-bottom">
+                                    <div class="dash-kpi-circle">💳</div>
+                                    <div>
+                                        <div class="dash-kpi-label">Expenses</div>
+                                        <div class="dash-val-number" id="dMonthExp">ETB 0</div>
+                                    </div>
+                                </div>
+                                <div class="dash-card gray-bottom">
+                                    <div class="dash-kpi-circle">📈</div>
+                                    <div>
+                                        <div class="dash-kpi-label">Net Profit</div>
+                                        <div class="dash-val-number" id="dMonthProfit">ETB 0</div>
+                                    </div>
+                                </div>
+                                <div class="dash-card gray-bottom">
+                                    <div class="dash-kpi-circle">⚠️</div>
+                                    <div>
+                                        <div class="dash-kpi-label">Low Stock</div>
+                                        <div class="dash-val-number alert-red" id="dLowStock">0</div>
+                                    </div>
+                                </div>
+                                <div class="dash-card dash-recent-card">
+                                    <h3 style="margin-bottom:10px;">Recent Transactions</h3>
+                                    <div id="dashboardRecentTx"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Add Medicine -->
+                    <div id="panel2" class="panel">
+                        <div id="sub2a" class="sub-panel">
+                            <div class="section-collapsible">
+                                <div class="section-header"><strong>Add Medicine / Item</strong></div>
+                                <div class="section-body open">
+                                    <label class="field-label">Name</label>
+                                    <input type="text" id="addName" placeholder="e.g. Paracetamol 500mg">
+                                    <label class="field-label">Quantity</label>
+                                    <input type="number" id="addQty" placeholder="0" min="0">
+                                    <label class="field-label">Cost Price (ETB)</label>
+                                    <input type="number" id="addCost" placeholder="0.00" step="0.01">
+                                    <label class="field-label">Selling Price (ETB)</label>
+                                    <input type="number" id="addPrice" placeholder="0.00" step="0.01">
+                                    <label class="field-label">Expiry Date</label>
+                                    <input type="date" id="addExpiry">
+                                    <button class="btn btn-success" onclick="saveItem()">Save Item</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- View Stock -->
+                    <div id="panel5" class="panel">
+                        <div id="sub5" class="sub-panel">
+                            <div class="section-collapsible">
+                                <div class="section-header"><strong>Stock Inventory</strong></div>
+                                <div class="section-body open">
+                                    <input type="text" id="stockSearch" placeholder="Search medicine..." oninput="renderStock()" style="margin-bottom:12px;">
+                                    <table class="data-table">
+                                        <thead><tr><th>Name</th><th>Qty</th><th>Price</th><th>Expiry</th><th>Action</th></tr></thead>
+                                        <tbody id="stockTableBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Sale -->
+                    <div id="panel3" class="panel">
+                        <div id="sub3" class="sub-panel">
+                            <div class="pos-layout">
+                                <div class="pos-cart">
+                                    <strong>Sale Cart</strong>
+                                    <div id="cartItems" style="margin:12px 0;"></div>
+                                    <div style="font-size:18px;font-weight:800;">Total: <span id="cartTotal">ETB 0.00</span></div>
+                                    <button class="btn btn-success" onclick="completeSale()">Complete Sale</button>
+                                </div>
+                                <div class="pos-products">
+                                    <strong>Available Medicines</strong>
+                                    <div class="pos-products-grid" id="posProductsGrid"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sales Ledger -->
+                    <div id="panel9" class="panel">
+                        <div id="sub9" class="sub-panel">
+                            <div class="section-collapsible">
+                                <div class="section-header"><strong>Sales History</strong></div>
+                                <div class="section-body open">
+                                    <table class="data-table">
+                                        <thead><tr><th>Date</th><th>Item</th><th>Qty</th><th>Total</th></tr></thead>
+                                        <tbody id="ledgerTableBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Expenses -->
+                    <div id="panel6" class="panel">
+                        <div id="sub6" class="sub-panel">
+                            <div class="section-collapsible">
+                                <div class="section-header"><strong>Record Expense</strong></div>
+                                <div class="section-body open">
+                                    <label class="field-label">Category</label>
+                                    <input type="text" id="expType" placeholder="Rent, Salaries, etc.">
+                                    <label class="field-label">Amount (ETB)</label>
+                                    <input type="number" id="expAmount" placeholder="0.00" step="0.01">
+                                    <button class="btn btn-danger" onclick="addExpense()">Save Expense</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Settings -->
+                    <div id="panel10" class="panel">
+                        <div id="sub10" class="sub-panel">
+                            <div class="section-collapsible">
+                                <div class="section-header"><strong>Settings & Language</strong></div>
+                                <div class="section-body open">
+                                    <label class="field-label">Language / ቋንቋ</label>
+                                    <select id="langSelect" onchange="changeLanguage(this.value)">
+                                        <option value="en">English</option>
+                                        <option value="am">አማርኛ (Amharic)</option>
+                                    </select>
+                                    <button class="btn btn-outline" onclick="toggleDarkMode()">Toggle Dark Mode</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Bottom Navigation -->
+        <nav class="mobile-bottom-nav" id="mobileBottomNav">
+            <button type="button" class="mobile-nav-item active" onclick="selectTab(7, 'subdash', this)">
+                <span>🏠</span>
+                <span class="nav-label">Dashboard</span>
+            </button>
+            <button type="button" class="mobile-nav-item" onclick="selectTab(5, 'sub5', this)">
+                <span>💊</span>
+                <span class="nav-label">Medicine</span>
+            </button>
+            <button type="button" class="mobile-nav-item" onclick="selectTab(3, 'sub3', this)">
+                <span>🛒</span>
+                <span class="nav-label">Sales</span>
+            </button>
+            <button type="button" class="mobile-nav-item" onclick="selectTab(10, 'sub10', this)">
+                <span>⚙️</span>
+                <span class="nav-label">Settings</span>
+            </button>
+        </nav>
+    </div>
+
+    <div class="toast-notification" id="toastBox">✅ <span id="toastMsg">Notification</span></div>
+
+    <script>
+        let stockItems = JSON.parse(localStorage.getItem("ht_stock") || "[]");
+        let salesRecords = JSON.parse(localStorage.getItem("ht_sales") || "[]");
+        let expenseRecords = JSON.parse(localStorage.getItem("ht_exp") || "[]");
+        let cart = [];
+
+        function dismissSplash() {
+            const sp = document.getElementById("splashScreen");
+            if (sp && !sp.classList.contains("fade-out")) {
+                sp.classList.add("fade-out");
+                setTimeout(() => { sp.style.display = "none"; }, 400);
+            }
+        }
+        setTimeout(dismissSplash, 1200);
+        window.addEventListener("load", () => setTimeout(dismissSplash, 600));
+
+        function showToast(msg) {
+            const box = document.getElementById("toastBox");
+            const txt = document.getElementById("toastMsg");
+            if (box && txt) {
+                txt.textContent = msg;
+                box.classList.add("show");
+                setTimeout(() => box.classList.remove("show"), 2500);
+            }
+        }
+
+        function toggleLoginPassword() {
+            const inp = document.getElementById("loginPassword");
+            if (inp) inp.type = inp.type === "password" ? "text" : "password";
+        }
+
+        function login() {
+            dismissSplash();
+            const u = document.getElementById("loginUsername").value.trim() || "admin";
+            document.getElementById("loginScreen").classList.add("hidden");
+            document.getElementById("mainApp").classList.add("show");
+            document.getElementById("hdrUserRole").textContent = u.toUpperCase();
+            updateDashboard();
+            showToast("Welcome, " + u + "!");
+        }
+
+        function logout() {
+            document.getElementById("mainApp").classList.remove("show");
+            document.getElementById("loginScreen").classList.remove("hidden");
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById("modernMobileMenu").classList.toggle("open");
+        }
+
+        function mobileMenuSelect(pId, sId) {
+            selectTab(parseInt(pId.replace("panel", ""), 10), sId);
+            document.getElementById("modernMobileMenu").classList.remove("open");
+        }
+
+        function selectTab(num, subId, el) {
+            document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+            document.querySelectorAll(".sub-panel").forEach(sp => sp.classList.remove("active"));
+            document.getElementById("panel" + num)?.classList.add("active");
+            document.getElementById(subId)?.classList.add("active");
+
+            document.querySelectorAll(".mobile-nav-item").forEach(b => b.classList.remove("active"));
+            if (el && el.classList.contains("mobile-nav-item")) el.classList.add("active");
+
+            if (num === 7) updateDashboard();
+            if (num === 5) renderStock();
+            if (num === 3) { renderPOSProducts(); renderCart(); }
+            if (num === 9) renderLedger();
+        }
+
+        function saveData() {
+            localStorage.setItem("ht_stock", JSON.stringify(stockItems));
+            localStorage.setItem("ht_sales", JSON.stringify(salesRecords));
+            localStorage.setItem("ht_exp", JSON.stringify(expenseRecords));
+        }
+
+        function saveItem() {
+            const name = document.getElementById("addName").value.trim();
+            const qty = parseFloat(document.getElementById("addQty").value) || 0;
+            const price = parseFloat(document.getElementById("addPrice").value) || 0;
+            const expiry = document.getElementById("addExpiry").value || "-";
+            if (!name || price <= 0) { showToast("Enter name and price"); return; }
+            stockItems.unshift({ id: "m_" + Date.now(), name, qty, price, expiry });
+            saveData();
+            document.getElementById("addName").value = "";
+            document.getElementById("addQty").value = "";
+            document.getElementById("addPrice").value = "";
+            updateDashboard();
+            showToast("Medicine saved!");
+        }
+
+        function renderStock() {
+            const q = (document.getElementById("stockSearch")?.value || "").toLowerCase();
+            const tbody = document.getElementById("stockTableBody");
+            const list = stockItems.filter(i => i.name.toLowerCase().includes(q));
+            tbody.innerHTML = list.length ? list.map(i => `
+                <tr>
+                    <td><strong>${i.name}</strong></td>
+                    <td>${i.qty}</td>
+                    <td>ETB ${i.price.toFixed(2)}</td>
+                    <td>${i.expiry}</td>
+                    <td><button onclick="delStock('${i.id}')" style="color:#ef4444;background:none;border:none;font-weight:700;">Del</button></td>
+                </tr>
+            `).join("") : `<tr><td colspan="5">No items</td></tr>`;
+        }
+
+        function delStock(id) {
+            stockItems = stockItems.filter(i => i.id !== id);
+            saveData();
+            renderStock();
+            updateDashboard();
+        }
+
+        function renderPOSProducts() {
+            const grid = document.getElementById("posProductsGrid");
+            const avail = stockItems.filter(i => i.qty > 0);
+            grid.innerHTML = avail.length ? avail.map(i => `
+                <div class="product-card" onclick="addToCart('${i.id}')">
+                    <div style="font-weight:700;">${i.name}</div>
+                    <div style="font-size:12px;color:var(--text-muted);">Stock: ${i.qty}</div>
+                    <div style="font-weight:800;color:#d97706;margin-top:6px;">ETB ${i.price.toFixed(2)}</div>
+                </div>
+            `).join("") : `<p style="color:var(--text-muted);">Add medicines first</p>`;
+        }
+
+        function addToCart(id) {
+            const item = stockItems.find(i => i.id === id);
+            if (!item || item.qty <= 0) return;
+            const ex = cart.find(c => c.id === id);
+            if (ex) { if (ex.qty < item.qty) ex.qty++; }
+            else cart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
+            renderCart();
+        }
+
+        function renderCart() {
+            const el = document.getElementById("cartItems");
+            let tot = 0;
+            el.innerHTML = cart.map(c => {
+                tot += c.price * c.qty;
+                return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--border);">
+                    <span>${c.name} (x${c.qty})</span>
+                    <strong>${(c.price * c.qty).toFixed(2)}</strong>
+                </div>`;
+            }).join("");
+            document.getElementById("cartTotal").textContent = "ETB " + tot.toFixed(2);
+        }
+
+        function completeSale() {
+            if (!cart.length) { showToast("Cart is empty"); return; }
+            let tot = 0, qtySum = 0;
+            const names = cart.map(c => {
+                tot += c.price * c.qty;
+                qtySum += c.qty;
+                const st = stockItems.find(s => s.id === c.id);
+                if (st) st.qty = Math.max(0, st.qty - c.qty);
+                return `${c.name} (x${c.qty})`;
+            }).join(", ");
+            salesRecords.unshift({ id: "s_" + Date.now(), date: new Date().toLocaleDateString(), itemName: names, qty: qtySum, total: tot });
+            cart = [];
+            saveData();
+            renderCart();
+            renderPOSProducts();
+            updateDashboard();
+            showToast("Sale completed!");
+        }
+
+        function renderLedger() {
+            const tbody = document.getElementById("ledgerTableBody");
+            tbody.innerHTML = salesRecords.length ? salesRecords.map(s => `
+                <tr><td>${s.date}</td><td>${s.itemName}</td><td>${s.qty}</td><td><strong>ETB ${s.total.toFixed(2)}</strong></td></tr>
+            `).join("") : `<tr><td colspan="4">No sales yet</td></tr>`;
+        }
+
+        function addExpense() {
+            const cat = document.getElementById("expType").value.trim() || "Expense";
+            const amt = parseFloat(document.getElementById("expAmount").value) || 0;
+            if (amt <= 0) { showToast("Enter amount"); return; }
+            expenseRecords.unshift({ id: "e_" + Date.now(), cat, amt });
+            saveData();
+            document.getElementById("expAmount").value = "";
+            updateDashboard();
+            showToast("Expense saved!");
+        }
+
+        function updateDashboard() {
+            const salesSum = salesRecords.reduce((a, b) => a + b.total, 0);
+            const expSum = expenseRecords.reduce((a, b) => a + b.amt, 0);
+            const lowCnt = stockItems.filter(i => i.qty <= 10).length;
+            document.getElementById("dMonthRev").textContent = "ETB " + salesSum.toLocaleString();
+            document.getElementById("dMonthExp").textContent = "ETB " + expSum.toLocaleString();
+            document.getElementById("dMonthProfit").textContent = "ETB " + (salesSum - expSum).toLocaleString();
+            document.getElementById("dLowStock").textContent = lowCnt;
+            document.getElementById("hdrBellCount").textContent = lowCnt;
+
+            const txEl = document.getElementById("dashboardRecentTx");
+            txEl.innerHTML = salesRecords.slice(0, 4).map((s, i) => `
+                <div class="recent-tx-row">
+                    <div><strong>${s.itemName}</strong><div style="font-size:12px;color:var(--text-muted);">${s.date}</div></div>
+                    <span class="${i % 2 === 0 ? 'recent-tx-pill-gold' : 'recent-tx-pill-gray'}">ETB ${s.total.toFixed(2)}</span>
+                </div>
+            `).join("") || `<p style="color:var(--text-muted);">No recent transactions</p>`;
+        }
+
+        function handleNotificationBellClick() {
+            showToast("Low stock items: " + stockItems.filter(i => i.qty <= 10).length);
+        }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle("dark-mode");
+        }
+
+        function changeLanguage(lang) {
+            const am = lang === "am";
+            document.getElementById("dashGreetingTitle").textContent = am ? "እንደምን አደሩ!" : "Good Morning!";
+            document.getElementById("dashGreetingSub").textContent = am ? "የዛሬው የፋርማሲ አጠቃላይ መግለጫ" : "Here's your pharmacy overview for today";
+            showToast(am ? "ወደ አማርኛ ተቀይሯል" : "Switched to English");
+        }
+    </script>
+</body>
+</html>
