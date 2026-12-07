@@ -1070,31 +1070,15 @@ body.dark-mode .mobile-nav-item {
     color: #B48900;
 }
 
-/* =========================================================
-   FIX 1: Settings ውስጥ በሞባይል እይታ የተደጋገሙ ስሞችን ለመደበቅ
-   ========================================================= */
+/* 1. Settings ውስጥ በሞባይል እይታ የተደጋገሙ ስሞችን ለመደበቅ */
 @media (max-width: 768px) {
+    #panel9 .section-collapsible:has(.mobile-expand-btn) .section-header,
     .section-collapsible:has(.mobile-expand-btn) .section-header {
         display: none !important;
     }
-    .mobile-expand-btn {
-        width: 100%;
-        display: flex !important;
-        justify-content: space-between;
-        align-items: center;
-        padding: 14px 16px;
-        font-weight: 700;
-        font-size: 14px;
-        background: transparent;
-        border: none;
-        color: var(--text-main);
-        cursor: pointer;
-    }
 }
 
-/* =========================================================
-   FIX 3: Report Print / Save as PDF ሲባል ባዶ ገጽ እንዳያሳይ
-   ========================================================= */
+/* 3. Report Print / Save as PDF ሲባል ባዶ ገጽ እንዳያሳይ */
 @media print {
     body * {
         visibility: hidden !important;
@@ -1115,13 +1099,6 @@ body.dark-mode .mobile-nav-item {
     .no-print, button, select, input {
         display: none !important;
     }
-    table {
-        width: 100% !important;
-        border-collapse: collapse !important;
-    }
-    th, td {
-        border: 1px solid #cbd5e1 !important;
-        padding: 6px !important;
-        color: #000000 !important;
-    }
+}
+
 }
