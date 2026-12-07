@@ -83,21 +83,38 @@ setTimeout(() => {
     }
 }, 1500);
 
-window.toggleModernMenu = function() {
-    const menu = document.getElementById('modernMobileMenu');
+window.openMobileSidebar = function() {
+    const drawer = document.getElementById('mobileSideDrawer');
+    const backdrop = document.getElementById('mobileSidebarBackdrop');
     const titleBtn = document.getElementById('mobileHeaderTitle');
-    if (menu.classList.contains('open')) {
-        menu.classList.remove('open');
-        titleBtn.classList.remove('open');
+    if (drawer) drawer.classList.add('open');
+    if (backdrop) backdrop.classList.add('open');
+    if (titleBtn) titleBtn.classList.add('open');
+    buildModernMenu();
+};
+
+window.closeMobileSidebar = function() {
+    const drawer = document.getElementById('mobileSideDrawer');
+    const backdrop = document.getElementById('mobileSidebarBackdrop');
+    const titleBtn = document.getElementById('mobileHeaderTitle');
+    const menu = document.getElementById('mobileSideDrawerBody') || document.getElementById('modernMobileMenu');
+    if (drawer) drawer.classList.remove('open');
+    if (backdrop) backdrop.classList.remove('open');
+    if (titleBtn) titleBtn.classList.remove('open');
+    if (menu) menu.classList.remove('open');
+};
+
+window.toggleModernMenu = function() {
+    const drawer = document.getElementById('mobileSideDrawer');
+    if (drawer && drawer.classList.contains('open')) {
+        closeMobileSidebar();
     } else {
-        menu.classList.add('open');
-        titleBtn.classList.add('open');
-        buildModernMenu();
+        openMobileSidebar();
     }
 };
 
 function buildModernMenu() {
-    const menu = document.getElementById('modernMobileMenu');
+    const menu = document.getElementById('mobileSideDrawerBody') || document.getElementById('modernMobileMenu');
     const currentLang = window.currentLang || 'am';
 
     const menuTranslations = {
@@ -165,9 +182,11 @@ function buildModernMenu() {
         html += `</div>`;
     });
     menu.innerHTML = html;
+    const legacyMenu = document.getElementById('modernMobileMenu');
+    if (legacyMenu) legacyMenu.classList.remove('open');
 }
 window.modernNavClick = function(panelId, subPanelId, title) {
-    document.getElementById('modernMobileMenu').classList.remove('open');
+    closeMobileSidebar();
     document.getElementById('mobileHeaderTitle').classList.remove('open');
     document.getElementById('currentMobileTabTitle').innerText = title;
     switchPage(panelId, subPanelId, null);
@@ -189,7 +208,7 @@ window.mobileNavClick = function(panelId, subPanelId, element) {
 };
 
 document.addEventListener('click', function(event) {
-    const menu = document.getElementById('modernMobileMenu');
+    const menu = document.getElementById('mobileSideDrawerBody') || document.getElementById('modernMobileMenu');
     const title = document.getElementById('mobileHeaderTitle');
     const menuBtn = document.querySelector('.hdr-menu-btn');
     if (menu && menu.classList.contains('open')) {
@@ -446,7 +465,7 @@ async function loadUserHeader(user) {
                 }
 
                 if (phData.darkMode) {
-                    document.body.classList.add('dark-mode');
+                    document.body.classList.remove('dark-mode');
                     const darkToggle = document.getElementById('settingDarkMode');
                     if(darkToggle) darkToggle.checked = true;
                 }
@@ -887,7 +906,7 @@ window.deleteEmployeeData = async function(userId, email) {
 };
 
 window.toggleDarkMode = function(isDark) {
-    if (isDark) document.body.classList.add('dark-mode');
+    if (isDark) document.body.classList.remove('dark-mode');
     else document.body.classList.remove('dark-mode');
 };
 
@@ -905,7 +924,7 @@ async function loadSettingsData() {
             document.getElementById('settingStockLimit').value = data.lowStockThreshold || 10;
             document.getElementById('settingExpiryLimit').value = data.expiryAlertThreshold || 30;
             applyLanguage(data.language || 'am');
-            toggleDarkMode(data.darkMode || false);
+            toggleDarkMode(false);
         }
         const notifDoc = await getDoc(doc(db, 'pharmacies', currentUserPharmacyId, 'settings', 'notifications'));
         if (notifDoc.exists()) {
@@ -966,7 +985,7 @@ window.saveSystemPrefs = async function() {
     try {
         await updateDoc(doc(db, 'pharmacies', currentUserPharmacyId), { currency, language, darkMode });
         logActivity(`updated system preferences`);
-        applyLanguage(language); toggleDarkMode(darkMode);
+        applyLanguage(language); toggleDarkMode(false);
         alert('✅ Preferences Saved!');
     } catch (e) { alert('Error: ' + e.message); }
 }
