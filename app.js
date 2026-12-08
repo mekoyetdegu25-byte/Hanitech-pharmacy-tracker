@@ -1,5 +1,5 @@
 import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, updatePassword, EmailAuthProvider, reauthenticateWithCredential, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, updatePassword, EmailAuthProvider, reauthenticateWithCredential, createUserWithEmailAndPassword, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-auth.js";
 import { getFirestore, collection, addDoc, getDocs, query, serverTimestamp, doc, updateDoc, increment, where, getDoc, setDoc, deleteDoc, onSnapshot, writeBatch, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-firestore.js"; 
 
 const firebaseConfig = {
@@ -481,6 +481,47 @@ window.login = async function() {
     } catch (err) { 
         errorEl.textContent = '⚠️ Invalid Email or Password'; errorEl.style.display = 'block'; 
         if(loginBtn) { loginBtn.innerText = 'Sign In'; loginBtn.disabled = false; }
+    }
+};
+
+window.forgotPassword = async function() {
+    const emailInput = document.getElementById('email');
+    const errorEl = document.getElementById('loginError');
+    const email = (emailInput?.value || '').trim();
+    if (errorEl) errorEl.style.display = 'none';
+
+    if (!email) {
+        if (errorEl) {
+            errorEl.style.color = '#ef4444';
+            errorEl.textContent = '⚠️ እባክዎ መጀመሪያ Email Address ያስገቡ።';
+            errorEl.style.display = 'block';
+        } else {
+            alert('እባክዎ መጀመሪያ Email Address ያስገቡ።');
+        }
+        emailInput?.focus();
+        return;
+    }
+
+    try {
+        await sendPasswordResetEmail(auth, email);
+        if (errorEl) {
+            errorEl.style.color = '#10b981';
+            errorEl.textContent = `✅ የ Password Reset ሊንክ ወደ ${email} ተልኳል (Spam/Junk ፎልደርንም ይመልከቱ)።`;
+            errorEl.style.display = 'block';
+        } else {
+            alert(`✅ የ Password Reset ሊንክ ወደ ${email} ተልኳል።`);
+        }
+    } catch (err) {
+        let msg = '⚠️ የ Reset ሊንክ መላክ አልተቻለም። Email ትክክል መሆኑን ያረጋግጡ።';
+        if (err.code === 'auth/invalid-email') msg = '⚠️ ትክክለኛ ያልሆነ Email ቅርጽ ነው።';
+        else if (err.code === 'auth/user-not-found') msg = '⚠️ በዚህ Email የተመዘገበ አካውንት አልተገኘም።';
+        if (errorEl) {
+            errorEl.style.color = '#ef4444';
+            errorEl.textContent = msg;
+            errorEl.style.display = 'block';
+        } else {
+            alert(msg);
+        }
     }
 }; 
 
