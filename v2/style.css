@@ -1333,3 +1333,16 @@ input:checked + .slider:before { transform: translateX(20px); }
     .mobile-collapse-content { display: block !important; }
     .mobile-expand-btn { display: none !important; }
 }
+
+/* ሁሉንም HY ክብ ሎጎዎች በ assets/logo.png መቀየሪያ */
+.hy-logo-circle {
+  background-image: url('assets/logo.png') !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  overflow: hidden !important;
+}
+
+.hy-logo-circle span {
+  display: none !important;
+}
