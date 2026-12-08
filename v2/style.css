@@ -1334,15 +1334,30 @@ input:checked + .slider:before { transform: translateX(20px); }
     .mobile-expand-btn { display: none !important; }
 }
 
-/* ሁሉንም HY ክብ ሎጎዎች በ assets/logo.png መቀየሪያ */
+/* ሁሉንም ሎጎዎች በ assets/logo.png ብቻ እንዲጠቀሙ ማስተካከያ */
 .hy-logo-circle {
-  background-image: url('assets/logo.png') !important;
-  background-size: cover !important;
-  background-position: center !important;
-  background-repeat: no-repeat !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
   overflow: hidden !important;
+  padding: 0 !important;
+}
+
+.hy-logo-circle::before {
+  display: none !important;
+  content: none !important;
 }
 
 .hy-logo-circle span {
   display: none !important;
 }
+
+.hy-logo-circle img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border-radius: 50% !important;
+  display: block !important;
+}
+
