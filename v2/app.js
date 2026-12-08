@@ -1432,6 +1432,8 @@ window.deleteCustomer = async function(name) {
 // ==========================================
 // 💊 MEDICINE MANAGEMENT & CSV IMPORT
 // ==========================================
+let editingMedicineId = null;
+
 window.renderMedList = function() {
     const tableBody = document.getElementById('medTableBody'); if(!tableBody) return;
     const searchVal = (document.getElementById('searchMedList')?.value || '').toLowerCase();
@@ -1461,15 +1463,21 @@ window.renderMedList = function() {
 
     paginated.forEach(m => {
         const typeBadge = typeIcons[m.type] || '💊 Med';
-        const isLow = m.quantity <= lowStockThreshold;
+        const isLow = (Number(m.quantity) || 0) <= lowStockThreshold;
+        const cost = Number(m.cost);
+        const price = Number(m.price) || 0;
         html += `<tr style="${isLow ? 'background:rgba(239,68,68,0.05);' : ''}">
             <td><strong>${m.branch || 'Main'}</strong></td>
             <td>${typeBadge}</td><td>${m.category || '-'}</td><td>${m.subcategory || '-'}</td>
             <td><strong>${m.name}</strong> ${m.barcode ? `<br><small style="color:#6b7280;">📷 ${m.barcode}</small>` : ''}</td>
             <td>${m.batch || '-'}</td><td>${m.expiry || '-'}</td><td>${m.supplier || '-'}</td>
-            <td>${m.cost ? m.cost.toFixed(2) : '-'}</td><td><strong style="color:#10b981;">${m.price.toFixed(2)}</strong></td>
+            <td>${!isNaN(cost) && m.cost !== undefined && m.cost !== '' ? cost.toFixed(2) : '-'}</td>
+            <td><strong style="color:#10b981;">${price.toFixed(2)}</strong></td>
             <td style="${isLow ? 'color:#ef4444; font-weight:bold;' : ''}">${m.quantity}</td>
-            <td><button class="action-btn btn-delete" onclick="deleteMed('${m.id}', '${m.name}')">🗑️ Delete</button></td>
+            <td style="white-space:nowrap;">
+                <button class="action-btn btn-edit" onclick="editMedicine('${m.id}')">✏️ Edit</button>
+                <button class="action-btn btn-delete" onclick="deleteMed('${m.id}', '${m.name}')">🗑️ Delete</button>
+            </td>
         </tr>`;
     });
     tableBody.innerHTML = html;
@@ -1479,6 +1487,40 @@ window.renderMedList = function() {
 };
 
 window.changeMedPage = function(dir) { medPage += dir; renderMedList(); };
+
+window.editMedicine = function(id) {
+    const med = allMedicines.find(m => m.id === id);
+    if (!med) return;
+
+    editingMedicineId = id;
+
+    const medMenuLabel = document.querySelector('#menu_med .sub-menu label:nth-child(2)') || null;
+    switchPage('panel1', 'sub1_2', medMenuLabel);
+
+    document.getElementById('medType').value = med.type || 'medicine';
+    onMedTypeChange();
+
+    const branchSel = document.getElementById('medBranch');
+    if (branchSel && med.branch) branchSel.value = med.branch;
+
+    document.getElementById('medCategory').value = med.category || '';
+    loadSubcategoriesForSelectedCategory();
+    document.getElementById('medSubcategory').value = med.subcategory || '';
+    document.getElementById('medName').value = med.name || '';
+    document.getElementById('medBarcode').value = med.barcode || '';
+    document.getElementById('medBatch').value = med.batch && med.batch !== '-' ? med.batch : '';
+    document.getElementById('medExpiry').value = med.expiry && med.expiry !== '-' ? med.expiry : '';
+    document.getElementById('medSupplier').value = med.supplier && med.supplier !== '-' ? med.supplier : '';
+    document.getElementById('medCost').value = med.cost ?? '';
+    document.getElementById('medPrice').value = med.price ?? '';
+    document.getElementById('medQty').value = med.quantity ?? '';
+
+    const saveBtn = document.getElementById('btnSaveMed');
+    if (saveBtn) saveBtn.innerText = '💾 Update Medicine';
+
+    const addMedSection = document.getElementById('sub1_2');
+    if (addMedSection) addMedSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
 
 window.addMedicine = async function() {
     const type = document.getElementById('medType').value;
@@ -1508,40 +1550,50 @@ window.addMedicine = async function() {
     }
 
     try {
-        const existingMed = allMedicines.find(m => 
-            m.name.toLowerCase() === name.toLowerCase() && 
-            m.batch.toLowerCase() === batch.toLowerCase() && 
-            m.branch === branch
-        );
-
-        if (existingMed) {
-            await updateDoc(doc(db, 'medicines', existingMed.id), {
-                quantity: increment(qty),
-                cost: cost,
-                price: price,
-                expiry: expiry !== '-' ? expiry : existingMed.expiry,
-                supplier: supplier !== '-' ? supplier : existingMed.supplier,
-                barcode: barcode || existingMed.barcode
+        if (editingMedicineId) {
+            await updateDoc(doc(db, 'medicines', editingMedicineId), {
+                type, branch, category, subcategory, name, barcode,
+                batch, expiry, supplier, cost, price, quantity: qty
             });
-            await addDoc(collection(db, 'purchaseHistory'), {
-                medicineId: existingMed.id, name, batch, branch, supplier,
-                addedQty: qty, cost, price, date: new Date().toISOString().split('T')[0],
-                createdAt: serverTimestamp(), pharmacyId: currentUserPharmacyId, type: 'Restock'
-            });
-            logActivity(`restocked ${name} (+${qty} units, Batch: ${batch})`);
-            alert(`✅ "${name}" አስቀድሞ ስለነበረ ብዛቱ በ +${qty} ተጨምሯል!`);
+            logActivity(`updated item: ${name} (Qty: ${qty}, Price: ${price})`);
+            alert('✅ መድኃኒቱ በተሳካ ሁኔታ ተሻሽሏል!');
+            editingMedicineId = null;
         } else {
-            const newMedRef = await addDoc(collection(db, 'medicines'), { 
-                type, category, subcategory, name, barcode, batch, expiry, supplier, 
-                cost, price, quantity: qty, branch, createdAt: serverTimestamp(), pharmacyId: currentUserPharmacyId 
-            });
-            await addDoc(collection(db, 'purchaseHistory'), {
-                medicineId: newMedRef.id, name, batch, branch, supplier,
-                addedQty: qty, cost, price, date: new Date().toISOString().split('T')[0],
-                createdAt: serverTimestamp(), pharmacyId: currentUserPharmacyId, type: 'New Entry'
-            });
-            logActivity(`added new item: ${name} (${qty} units)`); 
-            alert('✅ Saved!'); 
+            const existingMed = allMedicines.find(m => 
+                m.name.toLowerCase() === name.toLowerCase() && 
+                m.batch.toLowerCase() === batch.toLowerCase() && 
+                m.branch === branch
+            );
+
+            if (existingMed) {
+                await updateDoc(doc(db, 'medicines', existingMed.id), {
+                    quantity: increment(qty),
+                    cost: cost,
+                    price: price,
+                    expiry: expiry !== '-' ? expiry : existingMed.expiry,
+                    supplier: supplier !== '-' ? supplier : existingMed.supplier,
+                    barcode: barcode || existingMed.barcode
+                });
+                await addDoc(collection(db, 'purchaseHistory'), {
+                    medicineId: existingMed.id, name, batch, branch, supplier,
+                    addedQty: qty, cost, price, date: new Date().toISOString().split('T')[0],
+                    createdAt: serverTimestamp(), pharmacyId: currentUserPharmacyId, type: 'Restock'
+                });
+                logActivity(`restocked ${name} (+${qty} units, Batch: ${batch})`);
+                alert(`✅ "${name}" አስቀድሞ ስለነበረ ብዛቱ በ +${qty} ተጨምሯል!`);
+            } else {
+                const newMedRef = await addDoc(collection(db, 'medicines'), { 
+                    type, category, subcategory, name, barcode, batch, expiry, supplier, 
+                    cost, price, quantity: qty, branch, createdAt: serverTimestamp(), pharmacyId: currentUserPharmacyId 
+                });
+                await addDoc(collection(db, 'purchaseHistory'), {
+                    medicineId: newMedRef.id, name, batch, branch, supplier,
+                    addedQty: qty, cost, price, date: new Date().toISOString().split('T')[0],
+                    createdAt: serverTimestamp(), pharmacyId: currentUserPharmacyId, type: 'New Entry'
+                });
+                logActivity(`added new item: ${name} (${qty} units)`); 
+                alert('✅ Saved!'); 
+            }
         }
 
         if (category && !allCategories.includes(category)) {
@@ -1613,6 +1665,16 @@ window.renderSellProducts = function() {
     const catContainer = document.getElementById('categoryFilters');
     if(!grid || !catContainer) return;
 
+    const branchSelect = document.getElementById('sellBranch');
+    if (branchSelect && !branchSelect.dataset.boundSaleFilter) {
+        branchSelect.addEventListener('change', () => {
+            posPage = 1;
+            renderSellProducts();
+        });
+        branchSelect.dataset.boundSaleFilter = 'true';
+    }
+
+    const selectedBranch = branchSelect?.value || 'all';
     const searchVal = (document.getElementById('searchSellInput')?.value || '').toLowerCase();
     
     let catsHtml = `<button class="btn ${currentCategoryFilter === 'all' ? 'btn-warning' : 'btn-outline'}" style="width:auto; margin-top:0; padding:6px 14px; font-size:12px; white-space:nowrap;" onclick="posPage=1; filterPosCategory('all')">All</button>`;
@@ -1622,11 +1684,12 @@ window.renderSellProducts = function() {
     catContainer.innerHTML = catsHtml;
 
     let filtered = allMedicines.filter(m => {
+        const matchBranch = selectedBranch === 'all' || m.branch === selectedBranch;
         const matchSearch = (m.name || '').toLowerCase().includes(searchVal) || 
                             (m.batch || '').toLowerCase().includes(searchVal) ||
                             (m.barcode || '').toLowerCase().includes(searchVal);
         const matchCat = currentCategoryFilter === 'all' || m.category === currentCategoryFilter;
-        return matchSearch && matchCat;
+        return matchBranch && matchSearch && matchCat;
     });
 
     const isMobile = window.innerWidth <= 768;
@@ -1647,21 +1710,22 @@ window.renderSellProducts = function() {
     if (nextBtn) nextBtn.disabled = posPage === totalPages;
 
     if(paginatedItems.length === 0) { 
-        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:40px; color:var(--text-muted);">No products found.</div>'; 
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:40px; color:var(--text-muted);">No products found for the selected branch.</div>'; 
         return; 
     }
 
     let html = '';
     paginatedItems.forEach(m => {
-        const isOut = m.quantity <= 0;
-        const isLow = m.quantity <= lowStockThreshold && !isOut;
+        const isOut = (Number(m.quantity) || 0) <= 0;
+        const isLow = (Number(m.quantity) || 0) <= lowStockThreshold && !isOut;
+        const price = Number(m.price) || 0;
         html += `<div class="product-card" style="${isOut ? 'opacity:0.5; pointer-events:none;' : ''}" onclick="addToCart('${m.id}', 1)">
             <div>
                 <div class="p-name">${m.name}</div>
                 <div class="p-meta">${m.branch || 'Main'} | Batch: ${m.batch || '-'}</div>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
-                <div class="p-price">${m.price.toFixed(2)}</div>
+                <div class="p-price">${price.toFixed(2)}</div>
                 <div style="font-size:11px; font-weight:700; padding:2px 6px; border-radius:4px; ${isOut ? 'background:rgba(239,68,68,0.1); color:#ef4444;' : (isLow ? 'background:rgba(245,158,11,0.1); color:#f59e0b;' : 'background:rgba(16,185,129,0.1); color:#10b981;')}">${isOut ? 'Out' : m.quantity + ' left'}</div>
             </div>
         </div>`;
@@ -2837,25 +2901,35 @@ window.loadDailyReport = function() {
     allSales.forEach(s => {
         if(branchVal !== 'all' && s.branch !== branchVal) return;
         if(s.date === dateVal) {
-            rev += s.total; cogs += ((s.cost || 0) * (s.quantity || 0));
-            if(s.paymentMethod === 'cash') cash += s.total;
-            else if(s.paymentMethod === 'transfer') transfer += s.total;
-            else if(s.paymentMethod === 'credit') credit += s.total;
-            if(!searchVal || (s.medicineName||'').toLowerCase().includes(searchVal)) filteredSales.push(s);
+            const sTotal = Number(s.total) || 0;
+            const sCost = Number(s.cost) || 0;
+            const sQty = Number(s.quantity) || 0;
+            rev += sTotal;
+            cogs += (sCost * sQty);
+            if(s.paymentMethod === 'cash') cash += sTotal;
+            else if(s.paymentMethod === 'transfer') transfer += sTotal;
+            else if(s.paymentMethod === 'credit') credit += sTotal;
+            if(!searchVal || (s.medicineName||'').toLowerCase().includes(searchVal)) {
+                filteredSales.push({ ...s, total: sTotal, quantity: sQty });
+            }
         }
     });
 
     allQuickSales.forEach(q => {
         if(branchVal !== 'all' && q.branch !== branchVal) return;
         if(q.date === dateVal) {
-            rev += q.amount; cash += q.amount;
-            if(!searchVal || ('quick sale').includes(searchVal)) filteredSales.push({ medicineName: `Quick Sale (${q.type})`, quantity: 1, total: q.amount, paymentMethod: 'cash' });
+            const qAmt = Number(q.amount) || 0;
+            rev += qAmt;
+            cash += qAmt;
+            if(!searchVal || ('quick sale').includes(searchVal)) {
+                filteredSales.push({ medicineName: `Quick Sale (${q.type})`, quantity: 1, total: qAmt, paymentMethod: 'cash' });
+            }
         }
     });
 
     allExpenses.forEach(e => {
         if(branchVal !== 'all' && e.branch !== branchVal) return;
-        if(e.date === dateVal) exp += e.amount;
+        if(e.date === dateVal) exp += (Number(e.amount) || 0);
     });
 
     document.getElementById('dailyTotalRevenue').innerText = rev.toFixed(2);
@@ -2866,13 +2940,19 @@ window.loadDailyReport = function() {
     document.getElementById('dailyCredit').innerText = credit.toFixed(2);
 
     const listEl = document.getElementById('dailySalesList'); if(!listEl) return;
-    if(filteredSales.length === 0) { listEl.innerHTML = '<p style="text-align:center; padding:15px; color:var(--text-muted);">No sales on this date.</p>'; document.getElementById('dailyPageInfo').innerText = 'Page 1 of 1'; return; }
+    if(filteredSales.length === 0) {
+        listEl.innerHTML = '<p style="text-align:center; padding:15px; color:var(--text-muted);">No sales on this date.</p>';
+        document.getElementById('dailyPageInfo').innerText = 'Page 1 of 1';
+        return;
+    }
 
     const totPages = Math.ceil(filteredSales.length / rowsPerPage);
     if(dailyPage > totPages) dailyPage = totPages;
     const pag = filteredSales.slice((dailyPage-1)*rowsPerPage, dailyPage*rowsPerPage);
 
-    listEl.innerHTML = `<table class="data-table"><thead><tr><th>Item</th><th>Qty</th><th>Total</th><th>Payment</th></tr></thead><tbody>` + pag.map(s => `<tr><td>${s.medicineName}</td><td>${s.quantity}</td><td><strong>${s.total.toFixed(2)}</strong></td><td style="text-transform:capitalize;">${s.paymentMethod}</td></tr>`).join('') + `</tbody></table>`;
+    listEl.innerHTML = `<table class="data-table"><thead><tr><th>Item</th><th>Qty</th><th>Total</th><th>Payment</th></tr></thead><tbody>` +
+        pag.map(s => `<tr><td>${s.medicineName}</td><td>${s.quantity}</td><td><strong>${(Number(s.total) || 0).toFixed(2)}</strong></td><td style="text-transform:capitalize;">${s.paymentMethod}</td></tr>`).join('') +
+        `</tbody></table>`;
     document.getElementById('dailyPageInfo').innerText = `Page ${dailyPage} of ${totPages}`;
     document.getElementById('btnPrevDaily').disabled = dailyPage === 1;
     document.getElementById('btnNextDaily').disabled = dailyPage === totPages;
@@ -2893,29 +2973,39 @@ window.loadMonthlyReport = function() {
     allSales.forEach(s => {
         if(branchVal !== 'all' && s.branch !== branchVal) return;
         if(s.date && s.date.startsWith(monthVal)) {
-            rev += s.total; cogs += ((s.cost || 0) * (s.quantity || 0));
-            if(s.paymentMethod === 'cash') cash += s.total;
-            else if(s.paymentMethod === 'transfer') transfer += s.total;
-            else if(s.paymentMethod === 'credit') credit += s.total;
-            if(!searchVal || (s.medicineName||'').toLowerCase().includes(searchVal)) filteredSales.push(s);
+            const sTotal = Number(s.total) || 0;
+            const sCost = Number(s.cost) || 0;
+            const sQty = Number(s.quantity) || 0;
+            rev += sTotal;
+            cogs += (sCost * sQty);
+            if(s.paymentMethod === 'cash') cash += sTotal;
+            else if(s.paymentMethod === 'transfer') transfer += sTotal;
+            else if(s.paymentMethod === 'credit') credit += sTotal;
+            if(!searchVal || (s.medicineName||'').toLowerCase().includes(searchVal)) {
+                filteredSales.push({ ...s, total: sTotal, quantity: sQty });
+            }
         }
     });
 
     allQuickSales.forEach(q => {
         if(branchVal !== 'all' && q.branch !== branchVal) return;
         if(q.date && q.date.startsWith(monthVal)) {
-            rev += q.amount; cash += q.amount;
-            if(!searchVal || ('quick sale').includes(searchVal)) filteredSales.push({ date: q.date, medicineName: `Quick Sale (${q.type})`, quantity: 1, total: q.amount, paymentMethod: 'cash' });
+            const qAmt = Number(q.amount) || 0;
+            rev += qAmt;
+            cash += qAmt;
+            if(!searchVal || ('quick sale').includes(searchVal)) {
+                filteredSales.push({ date: q.date, medicineName: `Quick Sale (${q.type})`, quantity: 1, total: qAmt, paymentMethod: 'cash' });
+            }
         }
     });
 
     allExpenses.forEach(e => {
         if(branchVal !== 'all' && e.branch !== branchVal) return;
-        if(e.date && e.date.startsWith(monthVal)) exp += e.amount;
+        if(e.date && e.date.startsWith(monthVal)) exp += (Number(e.amount) || 0);
     });
     allFixed.forEach(f => {
         if(branchVal !== 'all' && f.branch !== branchVal) return;
-        if(f.month === monthVal) exp += f.amount;
+        if(f.month === monthVal) exp += (Number(f.amount) || 0);
     });
 
     document.getElementById('monthlyTotalRevenue').innerText = rev.toFixed(2);
@@ -2926,13 +3016,19 @@ window.loadMonthlyReport = function() {
     document.getElementById('monthlyCredit').innerText = credit.toFixed(2);
 
     const listEl = document.getElementById('monthlySalesList'); if(!listEl) return;
-    if(filteredSales.length === 0) { listEl.innerHTML = '<p style="text-align:center; padding:15px; color:var(--text-muted);">No sales in this month.</p>'; document.getElementById('monthlyPageInfo').innerText = 'Page 1 of 1'; return; }
+    if(filteredSales.length === 0) {
+        listEl.innerHTML = '<p style="text-align:center; padding:15px; color:var(--text-muted);">No sales in this month.</p>';
+        document.getElementById('monthlyPageInfo').innerText = 'Page 1 of 1';
+        return;
+    }
 
     const totPages = Math.ceil(filteredSales.length / rowsPerPage);
     if(monthlyPage > totPages) monthlyPage = totPages;
     const pag = filteredSales.slice((monthlyPage-1)*rowsPerPage, monthlyPage*rowsPerPage);
 
-    listEl.innerHTML = `<table class="data-table"><thead><tr><th>Date</th><th>Item</th><th>Qty</th><th>Total</th><th>Payment</th></tr></thead><tbody>` + pag.map(s => `<tr><td>${s.date}</td><td>${s.medicineName}</td><td>${s.quantity}</td><td><strong>${s.total.toFixed(2)}</strong></td><td style="text-transform:capitalize;">${s.paymentMethod}</td></tr>`).join('') + `</tbody></table>`;
+    listEl.innerHTML = `<table class="data-table"><thead><tr><th>Date</th><th>Item</th><th>Qty</th><th>Total</th><th>Payment</th></tr></thead><tbody>` +
+        pag.map(s => `<tr><td>${s.date}</td><td>${s.medicineName}</td><td>${s.quantity}</td><td><strong>${(Number(s.total) || 0).toFixed(2)}</strong></td><td style="text-transform:capitalize;">${s.paymentMethod}</td></tr>`).join('') +
+        `</tbody></table>`;
     document.getElementById('monthlyPageInfo').innerText = `Page ${monthlyPage} of ${totPages}`;
     document.getElementById('btnPrevMonthly').disabled = monthlyPage === 1;
     document.getElementById('btnNextMonthly').disabled = monthlyPage === totPages;
