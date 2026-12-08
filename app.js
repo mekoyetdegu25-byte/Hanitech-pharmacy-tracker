@@ -1628,38 +1628,143 @@ window.deleteMed = async function(id, name) {
 
 window.importCSV = function() {
     const fileInput = document.getElementById('csvFileInput');
-    if (!fileInput.files.length) { alert('Please select a CSV file first.'); return; }
-    const file = fileInput.files[0]; const reader = new FileReader();
-    reader.onload = async function(e) {
-        const text = e.target.result;
-        const rows = text.split('\n').map(row => row.split(','));
-        if (rows.length < 2) { alert('CSV file is empty or invalid.'); return; }
-        let successCount = 0; let errorCount = 0;
-        let batch = writeBatch(db); let batchCount = 0;
-        for (let i = 1; i < rows.length; i++) {
-            const row = rows[i].map(cell => cell ? cell.trim() : '');
-            if (row.length < 11 || !row[4]) continue; 
-            const [branch, type, category, subcategory, name, rawBatch, rawExpiry, rawSupplier, costStr, priceStr, qtyStr] = row;
-            const cost = parseFloat(costStr) || 0;
-            const price = parseFloat(priceStr) || 0;
-            const qty = parseInt(qtyStr) || 0;
-            const medBatch = rawBatch || '-';
-            const medExpiry = rawExpiry || '-';
-            const medSupplier = rawSupplier || '-';
-            if (price <= 0 || qty <= 0) { errorCount++; continue; }
-            try {
-                const newDocRef = doc(collection(db, 'medicines'));
-                batch.set(newDocRef, { branch: branch || 'Main', type: type.toLowerCase() || 'medicine', category: category || 'Uncategorized', subcategory: subcategory || '', name: name, batch: medBatch, expiry: medExpiry, supplier: medSupplier, cost: cost, price: price, quantity: qty, createdAt: serverTimestamp(), pharmacyId: currentUserPharmacyId });
-                batchCount++; successCount++;
-                if (batchCount === 500) { await batch.commit(); batch = writeBatch(db); batchCount = 0; }
-            } catch (err) { errorCount++; }
+    if (!fileInput.files.length) { alert('Please select an Excel (.xlsx/.xls) or CSV file first.'); return; }
+    const file = fileInput.files[0];
+    const reader = new FileReader();
+
+    function normalizeType(rawType) {
+        const t = String(rawType || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        const map = {
+            'medicine': 'medicine',
+            'medicines': 'medicine',
+            'cosmetic': 'cosmetic',
+            'cosmetics': 'cosmetic',
+            'medical equipment': 'medical_equipment',
+            'medical_equipment': 'medical_equipment',
+            'equipment': 'medical_equipment',
+            'supplements': 'supplements',
+            'supplement': 'supplements',
+            'baby care': 'baby_care',
+            'baby_care': 'baby_care',
+            'home & personal care': 'home_personal_care',
+            'home personal care': 'home_personal_care',
+            'home_personal_care': 'home_personal_care'
+        };
+        return map[t] || t || 'medicine';
+    }
+
+    function formatExcelDate(val) {
+        if (val === null || val === undefined || val === '') return '-';
+        if (typeof val === 'number' && val > 20000 && val < 90000) {
+            const utcDays = Math.floor(val - 25569);
+            const dateObj = new Date(utcDays * 86400 * 1000);
+            if (!isNaN(dateObj.getTime())) {
+                return dateObj.toISOString().split('T')[0];
+            }
         }
-        if (batchCount > 0) await batch.commit();
-        logActivity(`imported ${successCount} items via CSV`);
-        alert(`✅ CSV Import Complete!\nSuccessfully imported: ${successCount} items.\nSkipped/Errors: ${errorCount} rows.`);
-        fileInput.value = '';
+        const str = String(val).trim();
+        return str || '-';
+    }
+
+    function findColIndex(headers, aliases, fallbackIdx) {
+        for (let i = 0; i < headers.length; i++) {
+            const h = headers[i];
+            if (aliases.includes(h)) return i;
+        }
+        return fallbackIdx;
+    }
+
+    reader.onload = async function(e) {
+        try {
+            let rows = [];
+            if (typeof XLSX !== 'undefined') {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, { type: 'array' });
+                const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
+            } else {
+                const text = new TextDecoder('utf-8').decode(e.target.result);
+                rows = text.split(/\r?\n/).map(row => row.split(','));
+            }
+
+            rows = rows.filter(r => Array.isArray(r) && r.some(cell => String(cell).trim() !== ''));
+            if (rows.length < 2) { alert('File is empty or has no data rows.'); return; }
+
+            const headers = rows[0].map(h => String(h || '').trim().toLowerCase().replace(/[_-]+/g, ' '));
+            const idxBranch   = findColIndex(headers, ['branch', 'branch name'], 0);
+            const idxType     = findColIndex(headers, ['type', 'item type', 'product type'], 1);
+            const idxCategory = findColIndex(headers, ['category', 'cat'], 2);
+            const idxSubcat   = findColIndex(headers, ['subcategory', 'sub category', 'sub cat'], 3);
+            const idxName     = findColIndex(headers, ['item name', 'name', 'medicine name', 'product name', 'item'], 4);
+            const idxBatch    = findColIndex(headers, ['batch', 'batch no', 'batch number'], 5);
+            const idxExpiry   = findColIndex(headers, ['expiry', 'exp date', 'expiry date', 'exp'], 6);
+            const idxSupplier = findColIndex(headers, ['supplier', 'vendor'], 7);
+            const idxCost     = findColIndex(headers, ['cost', 'purchase price', 'buy price', 'cost price'], 8);
+            const idxPrice    = findColIndex(headers, ['price', 'sell price', 'selling price', 'sale price'], 9);
+            const idxQty      = findColIndex(headers, ['qty', 'quantity', 'stock', 'count'], 10);
+
+            let successCount = 0;
+            let errorCount = 0;
+            let batch = writeBatch(db);
+            let batchCount = 0;
+
+            for (let i = 1; i < rows.length; i++) {
+                const row = rows[i];
+                const name = String(row[idxName] ?? '').trim();
+                if (!name) { errorCount++; continue; }
+
+                const branch = String(row[idxBranch] ?? '').trim() || 'Main';
+                const type = normalizeType(row[idxType]);
+                const category = String(row[idxCategory] ?? '').trim() || 'Uncategorized';
+                const subcategory = String(row[idxSubcat] ?? '').trim();
+                const medBatch = String(row[idxBatch] ?? '').trim() || '-';
+                const medExpiry = formatExcelDate(row[idxExpiry]);
+                const medSupplier = String(row[idxSupplier] ?? '').trim() || '-';
+
+                const cost = parseFloat(String(row[idxCost] ?? '0').replace(/,/g, '')) || 0;
+                const price = parseFloat(String(row[idxPrice] ?? '0').replace(/,/g, '')) || 0;
+                const qty = parseInt(String(row[idxQty] ?? '0').replace(/,/g, ''), 10) || 0;
+
+                if (price <= 0 || qty <= 0) { errorCount++; continue; }
+
+                try {
+                    const newDocRef = doc(collection(db, 'medicines'));
+                    batch.set(newDocRef, {
+                        branch: branch,
+                        type: type,
+                        category: category,
+                        subcategory: subcategory,
+                        name: name,
+                        batch: medBatch,
+                        expiry: medExpiry,
+                        supplier: medSupplier,
+                        cost: cost,
+                        price: price,
+                        quantity: qty,
+                        createdAt: serverTimestamp(),
+                        pharmacyId: currentUserPharmacyId
+                    });
+                    batchCount++;
+                    successCount++;
+                    if (batchCount === 450) {
+                        await batch.commit();
+                        batch = writeBatch(db);
+                        batchCount = 0;
+                    }
+                } catch (err) {
+                    errorCount++;
+                }
+            }
+            if (batchCount > 0) await batch.commit();
+            logActivity(`imported ${successCount} items via Excel/CSV`);
+            alert(`✅ Import Complete!\nSuccessfully imported: ${successCount} items.\nSkipped/Errors: ${errorCount} rows.`);
+            fileInput.value = '';
+        } catch (err) {
+            console.error('Import error:', err);
+            alert('❌ Error reading file: ' + err.message);
+        }
     };
-    reader.readAsText(file);
+    reader.readAsArrayBuffer(file);
 };
 
 // ==========================================
