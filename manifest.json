@@ -1,48 +1,16 @@
 {
-  "name": "HaniTech Digital Pharmacy Management System",
-  "short_name": "Yene Pharmacy",
-  "description": "Complete pharmacy management system - Medicine, Sales, Inventory, Reports",
+  "name": "HaniTech Pharmacy Tracker",
+  "short_name": "HaniTech",
   "start_url": "./index.html",
-  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#111827",
-  "theme_color": "#10b981",
-  "lang": "am",
-  "dir": "ltr",
-  "categories": ["business", "productivity", "medical"],
+  "background_color": "#E6EBF2",
+  "theme_color": "#E6EBF2",
+  "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "icon.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon.png",
+      "src": "assets/logo.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
-  ],
-  "shortcuts": [
-    {
-      "name": "New Sale",
-      "short_name": "Sale",
-      "url": "./index.html",
-      "icons": [{ "src": "icon.png", "sizes": "192x192" }]
-    },
-    {
-      "name": "Dashboard",
-      "short_name": "Dashboard",
-      "url": "./index.html",
-      "icons": [{ "src": "icon.png", "sizes": "192x192" }]
+      "type": "image/png"
     }
   ]
 }
