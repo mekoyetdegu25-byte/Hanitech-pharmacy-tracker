@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://unpkg.com/@zxing/library@0.20.0/umd/index.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body> 
 
@@ -524,8 +525,8 @@
                                 </div>
                                 <div style="background:rgba(59, 130, 246, 0.05); padding:16px; border-radius:8px; border:1px solid rgba(59, 130, 246, 0.2);">
                                     <h4 style="margin-bottom:12px; font-size:14px; font-weight:700; color:#3b82f6;">CSV Import (Excel)</h4>
-                                    <p style="font-size:12px; color:#3b82f6; margin-bottom:10px;">Upload a CSV file with columns: <b>Branch, Type, Category, Subcategory, Item Name, Batch, Expiry, Supplier, Cost, Price, Qty</b><br><i style="color:#6b7280; font-size:11px;">(Batch, Expiry, Supplier ባዶ ከሆኑ በራሱ '-' ይሆናሉ)</i></p>
-                                    <input type="file" id="csvFileInput" accept=".csv" style="margin-bottom:10px; padding:10px; border:1px dashed #60a5fa; background:var(--card-bg);">
+                                    <p style="font-size:12px; color:#3b82f6; margin-bottom:10px;">Upload an Excel (.xlsx/.xls) or CSV file with columns: <b>Branch, Type, Category, Subcategory, Item Name, Batch, Expiry, Supplier, Cost, Price, Qty</b><br><i style="color:#6b7280; font-size:11px;">(Batch, Expiry, Supplier ባዶ ከሆኑ በራሱ '-' ይሆናሉ)</i></p>
+                                    <input type="file" id="csvFileInput" accept=".csv,.xlsx,.xls" style="margin-bottom:10px; padding:10px; border:1px dashed #60a5fa; background:var(--card-bg);">
                                     <button class="btn btn-primary" style="width:auto; padding:10px 24px;" onclick="importCSV()">Import CSV</button>
                                 </div>
                             </div>
