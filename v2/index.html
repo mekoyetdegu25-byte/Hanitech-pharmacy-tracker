@@ -15,89 +15,12 @@
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://unpkg.com/@zxing/library@0.20.0/umd/index.min.js"></script>
-
-<style id="hanitech-custom-branding">
-/* Custom HY Logo & Pharmacy Watermark Styling */
-.hy-logo-img {
-    object-fit: contain;
-    display: block;
-}
-#splashScreen .hy-logo-circle.large {
-    background: transparent !important;
-    box-shadow: none !important;
-    width: 130px !important;
-    height: 130px !important;
-}
-#splashScreen .hy-logo-circle.large img {
-    width: 100%;
-    height: 100%;
-}
-.login-top-banner {
-    position: relative;
-    background-image: linear-gradient(to bottom, rgba(241, 245, 249, 0.82) 0%, rgba(241, 245, 249, 0.65) 55%, rgba(241, 245, 249, 0.92) 100%), url('pharmacy-bg.jpg') !important;
-    background-size: cover !important;
-    background-position: center bottom !important;
-    background-repeat: no-repeat !important;
-    overflow: hidden;
-}
-.login-top-banner .hy-logo-circle {
-    background: transparent !important;
-    box-shadow: none !important;
-    width: 135px !important;
-    height: 135px !important;
-    margin-bottom: 6px !important;
-}
-.login-top-banner .hy-logo-circle img {
-    width: 100%;
-    height: 100%;
-    filter: drop-shadow(0 6px 12px rgba(0,0,0,0.12));
-}
-.login-top-banner .brand-main {
-    letter-spacing: 2px;
-    text-shadow: 0 2px 6px rgba(255,255,255,0.9);
-}
-.login-top-banner .brand-sub,
-.login-top-banner .brand-tagline {
-    text-shadow: 0 1px 4px rgba(255,255,255,0.95);
-}
-.app-header .hy-logo-circle.small,
-.drawer-brand .hy-logo-circle.small {
-    background: #ffffff !important;
-    padding: 3px !important;
-    overflow: hidden;
-}
-.app-header .hy-logo-circle.small img,
-.drawer-brand .hy-logo-circle.small img {
-    width: 100%;
-    height: 100%;
-}
-/* Subtle Pharmacy Watermark inside Main App Panels */
-.panels {
-    position: relative;
-}
-.panels::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background-image: url('pharmacy-bg.jpg');
-    background-size: cover;
-    background-position: center;
-    opacity: 0.055;
-    pointer-events: none;
-    z-index: 0;
-}
-.panel {
-    position: relative;
-    z-index: 1;
-}
-</style>
-
 </head>
 <body> 
 
 <!-- Splash Screen -->
 <div id="splashScreen">
-    <div class="hy-logo-circle large"><img src="hy-logo.png" alt="HY Logo" class="hy-logo-img"></div>
+    <div class="hy-logo-circle large"><span>HY</span></div>
     <div class="logo-text">HANITECH</div>
     <div class="sub-text">Pharmacy Tracker</div>
 </div> 
@@ -138,7 +61,7 @@
 <!-- Login Screen (Matched to Image 1) -->
 <div id="loginScreen" class="hidden">
     <div class="login-top-banner">
-        <div class="hy-logo-circle"><img src="hy-logo.png" alt="HY Logo" class="hy-logo-img"></div>
+        <div class="hy-logo-circle"><span>HY</span></div>
         <div class="brand-main">HANITECH</div>
         <div class="brand-sub">Pharmacy Tracker</div>
         <div class="brand-tagline">Manage <span class="dot">•</span> Track <span class="dot">•</span> Grow</div>
@@ -243,7 +166,7 @@
                 <span></span><span></span><span></span>
             </button>
             <div class="hy-logo-circle small">
-                <img src="hy-logo.png" alt="HY" class="hy-logo-img">
+                <span id="hdrUserInitial">HY</span>
             </div>
             <div class="h-info">
                 <div class="h-title" id="hdrPharmacyName">Pharmacy Name</div>
@@ -276,7 +199,7 @@
     <aside class="nav-drawer" id="navDrawer">
         <div class="drawer-header">
             <div class="drawer-brand">
-                <div class="hy-logo-circle small"><img src="hy-logo.png" alt="HY" class="hy-logo-img"></div>
+                <div class="hy-logo-circle small"><span>HY</span></div>
                 <div>
                     <div class="d-title">HaniTech</div>
                     <div class="d-sub">Pharmacy Tracker</div>
