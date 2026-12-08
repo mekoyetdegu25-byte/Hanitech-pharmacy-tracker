@@ -1,9 +1,9 @@
 // ==========================================
 // 🔧 HaniTech Pharmacy Tracker - Service Worker
-// Version: 2.0.1
+// Version: 2.0.2
 // ==========================================
 
-const CACHE_VERSION = 'v3'; // ← አንድ ቦታ ብቻ ይቀይሩ
+const CACHE_VERSION = 'v4'; // ← አዲስ ለውጥ ሲያደርጉ እዚህ ይቀይሩ (ለምሳሌ v5)
 const CACHE_NAME = `pharmacy-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `pharmacy-runtime-${CACHE_VERSION}`;
 
@@ -13,13 +13,10 @@ const RUNTIME_CACHE = `pharmacy-runtime-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   './',
   './index.html',
-  './manifest.json'
-];
-
-// የአካባቢ ፋይሎች (icons በአካባቢው ካሉ ብቻ ይጨምሩ)
-const LOCAL_ASSETS = [
-  './icons/icon-192.png',
-  './icons/icon-512.png'
+  './style.css',
+  './app.js',
+  './manifest.json',
+  './assets/logo.png'
 ];
 
 // External CDN libraries (ልዩ አያያዝ ይፈልጋሉ)
@@ -43,23 +40,19 @@ self.addEventListener('install', event => {
     (async () => {
       const cache = await caches.open(CACHE_NAME);
 
-      // 1. Core assets (አስፈላጊ - ካልተሳኩ install ይከሽፋል)
+      // 1. Core assets
       console.log('[SW] Caching core assets');
-      await cache.addAll(CORE_ASSETS).catch(err => {
-        console.warn('[SW] Core assets failed:', err);
-      });
-
-      // 2. Local assets (አማራጭ - ካልተሳኩ ችግር የለም)
-      console.log('[SW] Caching local assets');
       await Promise.all(
-        LOCAL_ASSETS.map(url =>
-          cache.add(url).catch(err => {
-            console.warn(`[SW] Failed to cache local: ${url}`, err.message);
-          })
-        )
+        CORE_ASSETS.map(async assetUrl => {
+          try {
+            await cache.add(assetUrl);
+          } catch (err) {
+            console.warn(`[SW] Failed to cache core asset: ${assetUrl}`, err.message);
+          }
+        })
       );
 
-      // 3. CDN assets (በ CORS mode መጥራት ያስፈልጋል)
+      // 2. CDN assets (በ CORS mode መጥራት ያስፈልጋል)
       console.log('[SW] Caching CDN assets');
       await Promise.all(
         CDN_ASSETS.map(async ({ url, mode }) => {
@@ -138,8 +131,10 @@ self.addEventListener('fetch', event => {
     event.respondWith(
       fetch(request)
         .then(response => {
-          const clone = response.clone();
-          caches.open(RUNTIME_CACHE).then(cache => cache.put(request, clone));
+          if (response && response.status === 200) {
+            const clone = response.clone();
+            caches.open(RUNTIME_CACHE).then(cache => cache.put(request, clone));
+          }
           return response;
         })
         .catch(async () => {
@@ -155,8 +150,10 @@ self.addEventListener('fetch', event => {
     event.respondWith(
       caches.match(request).then(cached => {
         return cached || fetch(request).then(response => {
-          const clone = response.clone();
-          caches.open(RUNTIME_CACHE).then(cache => cache.put(request, clone));
+          if (response && response.status === 200) {
+            const clone = response.clone();
+            caches.open(RUNTIME_CACHE).then(cache => cache.put(request, clone));
+          }
           return response;
         }).catch(() => new Response('', { status: 404 }));
       })
@@ -177,7 +174,7 @@ self.addEventListener('fetch', event => {
               caches.open(RUNTIME_CACHE).then(cache => cache.put(request, response));
             }
           })
-          .catch(() => {}); // ስህተት ቢኖር ግድ የለም
+          .catch(() => {});
 
         return cached;
       }
@@ -186,7 +183,6 @@ self.addEventListener('fetch', event => {
       try {
         const response = await fetch(request);
 
-        // የተሳካ response ብቻ አስቀምጥ
         if (
           response &&
           response.status === 200 &&
@@ -199,12 +195,11 @@ self.addEventListener('fetch', event => {
 
         return response;
       } catch (err) {
-        // Image fallback
+        // Image fallback ወደ assets/logo.png
         if (request.destination === 'image') {
-          const fallback = await caches.match('./icons/icon-192.png');
+          const fallback = await caches.match('./assets/logo.png');
           if (fallback) return fallback;
         }
-        // General fallback
         return new Response('Offline', {
           status: 503,
           statusText: 'Service Unavailable',
@@ -229,7 +224,9 @@ self.addEventListener('message', event => {
   }
 
   if (data.type === 'GET_VERSION') {
-    event.ports[0].postMessage({ version: CACHE_VERSION });
+    if (event.ports && event.ports[0]) {
+      event.ports[0].postMessage({ version: CACHE_VERSION });
+    }
   }
 
   if (data.type === 'CLEAR_CACHE') {
