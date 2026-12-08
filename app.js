@@ -2734,11 +2734,24 @@ window.loadDashboard = function() {
 
     const netProfit = grossIncome - totalCOGS - totalExpenses;
 
-    // Count low stock items
+    // Count low stock & expired/expiring items
     let lowStockCount = 0;
+    let expiredCount = 0;
+    let expiringSoonCount = 0;
+    const todayDash = new Date();
+    const expiryLimitDays = parseInt(document.getElementById('settingExpiryLimit')?.value) || (typeof expiryAlertThreshold !== 'undefined' ? expiryAlertThreshold : 30);
+
     allMedicines.forEach(m => {
         if (branchFilter !== 'all' && m.branch !== branchFilter) return;
         if ((m.quantity || 0) <= lowStockThreshold) lowStockCount++;
+        if (m.expiry && m.expiry !== '-') {
+            const expDate = new Date(m.expiry);
+            if (!isNaN(expDate.getTime())) {
+                const diffDays = Math.ceil((expDate - todayDash) / (1000 * 60 * 60 * 24));
+                if (diffDays < 0) expiredCount++;
+                else if (diffDays <= expiryLimitDays) expiringSoonCount++;
+            }
+        }
     });
 
     document.getElementById('dashGrossIncome').innerText = `ETB ${grossIncome.toFixed(2)}`;
@@ -2746,6 +2759,13 @@ window.loadDashboard = function() {
     document.getElementById('dashNetProfit').innerText = `ETB ${netProfit.toFixed(2)}`;
     const lowStockEl = document.getElementById('dashLowStockCount');
     if (lowStockEl) lowStockEl.innerText = `${lowStockCount} Items`;
+    const expiredEl = document.getElementById('dashExpiredCount');
+    if (expiredEl) {
+        const totalExpAlert = expiredCount + expiringSoonCount;
+        expiredEl.innerText = expiredCount > 0 && expiringSoonCount > 0
+            ? `${expiredCount} Exp / ${expiringSoonCount} Soon`
+            : `${totalExpAlert} Items`;
+    }
     const txEl = document.getElementById('dashTotalSalesCount');
     if (txEl) txEl.innerText = `${txCount} Tx`;
 
