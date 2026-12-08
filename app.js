@@ -638,7 +638,7 @@ function setupRealtimeListeners() {
     const isRestricted = (currentUserBranch && currentUserBranch !== 'all');
 
     let medQuery = query(collection(db, 'medicines'), where('pharmacyId', '==', currentUserPharmacyId));
-    unsubMedicines = onSnapshot(medQuery, (snapshot) => { let temp = []; snapshot.forEach(doc => { const d = doc.data(); if (!isRestricted || d.branch === currentUserBranch) temp.push({ id: doc.id, ...d }); }); temp.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)); allMedicines = temp; renderMedList(); loadInventory(); renderSellProducts(); loadDashboard(); updateAlertBadgeCount(); setTimeout(applyUniversalMobileCollapse, 100); });
+    unsubMedicines = onSnapshot(medQuery, (snapshot) => { let temp = []; snapshot.forEach(doc => { const d = doc.data(); if (!isRestricted || d.branch === currentUserBranch) temp.push({ id: doc.id, ...d }); }); temp.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)); allMedicines = temp; renderMedList(); loadInventory(); renderSellProducts(); loadDashboard(); updateAlertBadgeCount(); if (typeof loadCategories === 'function' && currentUserPharmacyId) { const hasNewCat = allMedicines.some(m => m.category && m.category !== '-' && !allCategories.includes(m.category)); if (hasNewCat) loadCategories(); } setTimeout(applyUniversalMobileCollapse, 100); });
     
     let salesQuery = query(collection(db, 'sales'), where('pharmacyId', '==', currentUserPharmacyId), where('date', '>=', dateLimit));
     unsubSales = onSnapshot(salesQuery, (snapshot) => { let temp = []; snapshot.forEach(doc => { const d = doc.data(); if (!isRestricted || d.branch === currentUserBranch) temp.push({ id: doc.id, ...d }); }); allSales = temp; calculateStockReport(); loadInventory(); loadDailyReport(); loadMonthlyReport(); loadDashboard(); renderSalesHistory(); renderUnpaidCredits(); setTimeout(applyUniversalMobileCollapse, 100); });
@@ -1191,10 +1191,8 @@ window.printReceipt = function(saleId) {
 
 window.startScanner = function() {
     document.getElementById('barcodeModal').classList.add('open');
-    if (typeof ZXing === 'undefined') {
-        alert('❌ Barcode scanner library (ZXing) አልተጫነም።');
-        return;
-    }
+    const container = document.getElementById('scannerContainer');
+    container.innerHTML = ''; 
     codeReader = new ZXing.BrowserMultiFormatReader();
     codeReader.decodeFromVideoDevice(null, 'scannerContainer', (result, err) => {
         if (result) {
@@ -1202,17 +1200,11 @@ window.startScanner = function() {
             stopScanner();
             document.getElementById('barcodeModal').classList.remove('open');
             const med = allMedicines.find(m => m.barcode === barcodeText || m.name === barcodeText || m.batch === barcodeText);
-            if (med) {
-                addToCart(med.id, 1);
-            } else {
-                alert(`⚠️ Barcode "${barcodeText}" ከምንም መድኃኒት ጋር አልተገናኘም።`);
-            }
+            if (med) { addToCart(med.id, 1); } 
+            else { alert(`⚠️ Barcode "${barcodeText}" ከምንም መድኃኒት ጋር አልተገናኘም።`); }
         }
-    }).catch(err => {
-        console.error('Scanner error:', err);
     });
 };
-
 
 window.stopScanner = function() {
     if (codeReader) { codeReader.reset(); codeReader = null; }
@@ -1279,18 +1271,37 @@ window.transferStock = async function() {
 async function loadCategories() {
     try {
         const snap = await getDocs(query(collection(db, 'categories'), where('pharmacyId', '==', currentUserPharmacyId)));
-        allCategories = []; allSubcategories = {}; 
-        const catList = document.getElementById('categoryList'); if(catList) catList.innerHTML = '';
-        const invCatList = document.getElementById('filterCategoryInv'); if(invCatList) invCatList.innerHTML = '<option value="all">All Categories</option>';
+        const catSet = new Set();
+        allSubcategories = {};
         const catPromises = [];
         snap.forEach(doc => { 
-            const catName = doc.data().name; 
-            allCategories.push(catName); 
-            if(catList) catList.innerHTML += `<option value="${catName}">`; 
-            if(invCatList) invCatList.innerHTML += `<option value="${catName}">${catName}</option>`;
-            catPromises.push(loadSubcategoriesForCategory(catName)); 
+            const catName = (doc.data().name || '').trim();
+            if (catName) {
+                catSet.add(catName);
+                catPromises.push(loadSubcategoriesForCategory(catName));
+            }
         });
-        await Promise.all(catPromises); renderCategoryList(); loadSubcategoriesForSelectedCategory();
+        // Also include categories present on imported/saved medicines
+        allMedicines.forEach(m => {
+            const mCat = (m.category || '').trim();
+            if (mCat && mCat !== '-') catSet.add(mCat);
+        });
+        allCategories = Array.from(catSet).sort((a, b) => a.localeCompare(b));
+
+        const catList = document.getElementById('categoryList');
+        if (catList) catList.innerHTML = allCategories.map(c => `<option value="${c}">`).join('');
+
+        const invCatList = document.getElementById('filterCategoryInv');
+        if (invCatList) {
+            const prevInvVal = invCatList.value || 'all';
+            invCatList.innerHTML = '<option value="all">All Categories</option>' + allCategories.map(c => `<option value="${c}">${c}</option>`).join('');
+            invCatList.value = allCategories.includes(prevInvVal) ? prevInvVal : 'all';
+        }
+
+        await Promise.all(catPromises);
+        renderCategoryList();
+        loadSubcategoriesForSelectedCategory();
+        if (typeof renderSellProducts === 'function') renderSellProducts();
     } catch(e) { console.error(e); }
 } 
 
@@ -1799,7 +1810,7 @@ window.renderSellProducts = function() {
     
     let catsHtml = `<button class="btn ${currentCategoryFilter === 'all' ? 'btn-warning' : 'btn-outline'}" style="width:auto; margin-top:0; padding:6px 14px; font-size:12px; white-space:nowrap;" onclick="posPage=1; filterPosCategory('all')">All</button>`;
     allCategories.forEach(c => {
-        catsHtml += `<button class="btn ${currentCategoryFilter === c ? 'btn-warning' : 'btn-outline'}" style="width:auto; margin-top:0; padding:6px 14px; font-size:12px; white-space:nowrap;" onclick="posPage=1; filterPosCategory('${c}')">${c}</button>`;
+        const safeCat = String(c).replace(/'/g, "\\'"); catsHtml += `<button class="btn ${currentCategoryFilter === c ? 'btn-warning' : 'btn-outline'}" style="width:auto; margin-top:0; padding:6px 14px; font-size:12px; white-space:nowrap;" onclick="posPage=1; filterPosCategory('${safeCat}')">${c}</button>`;
     });
     catContainer.innerHTML = catsHtml;
 
