@@ -909,7 +909,7 @@ body.dark-mode .drawer-header {
 
 .dash-kpi-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 14px;
     margin-bottom: 16px;
 }
@@ -1179,7 +1179,7 @@ input:checked + .slider:before { transform: translateX(20px); }
 .modern-report { font-family: 'Inter', sans-serif; color: #111827; background: #fff; padding: 30px; border-radius: 12px; }
 .rep-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e5e7eb; padding-bottom: 20px; margin-bottom: 20px; }
 .rep-header h2 { font-size: 24px; font-weight: 800; color: #1e293b; margin: 0; }
-.rep-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 30px; }
+.rep-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 30px; }
 .rep-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 15px; border-left: 4px solid #10b981; }
 .rep-card.expense { border-left-color: #ef4444; }
 .rep-card.profit { border-left-color: #3b82f6; }
