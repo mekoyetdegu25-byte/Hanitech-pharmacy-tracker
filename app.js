@@ -1191,8 +1191,10 @@ window.printReceipt = function(saleId) {
 
 window.startScanner = function() {
     document.getElementById('barcodeModal').classList.add('open');
-    const container = document.getElementById('scannerContainer');
-    container.innerHTML = ''; 
+    if (typeof ZXing === 'undefined') {
+        alert('❌ Barcode scanner library (ZXing) አልተጫነም።');
+        return;
+    }
     codeReader = new ZXing.BrowserMultiFormatReader();
     codeReader.decodeFromVideoDevice(null, 'scannerContainer', (result, err) => {
         if (result) {
@@ -1200,11 +1202,17 @@ window.startScanner = function() {
             stopScanner();
             document.getElementById('barcodeModal').classList.remove('open');
             const med = allMedicines.find(m => m.barcode === barcodeText || m.name === barcodeText || m.batch === barcodeText);
-            if (med) { addToCart(med.id, 1); } 
-            else { alert(`⚠️ Barcode "${barcodeText}" ከምንም መድኃኒት ጋር አልተገናኘም።`); }
+            if (med) {
+                addToCart(med.id, 1);
+            } else {
+                alert(`⚠️ Barcode "${barcodeText}" ከምንም መድኃኒት ጋር አልተገናኘም።`);
+            }
         }
+    }).catch(err => {
+        console.error('Scanner error:', err);
     });
 };
+
 
 window.stopScanner = function() {
     if (codeReader) { codeReader.reset(); codeReader = null; }
